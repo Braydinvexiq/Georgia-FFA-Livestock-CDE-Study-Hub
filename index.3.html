@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Georgia FFA Junior Livestock CDE Study Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ffaBlue: '#004c97',
+            ffaBlueDark: '#00366c',
+            ffaBlueLight: '#e6eff8',
+            ffaGold: '#ffc845',
+            ffaGoldDark: '#e0a81e',
+            ffaGoldLight: '#fff8e6',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom 3D Flashcard Flip Animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Smooth scrollbar for horizontal nav on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle pulse for active anatomy pins */
+    @keyframes pinPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    .pin-active {
+      animation: pinPulse 1.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header Banner -->
+  <header class="bg-ffaBlue text-white shadow-md sticky top-0 z-40 border-b-4 border-ffaGold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-ffaGold text-ffaBlue flex items-center justify-center font-extrabold text-xl shadow-inner shrink-0">
+          <i class="fa-solid fa-wheat-awn"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="division-badge" class="text-xs font-bold uppercase tracking-wider bg-ffaBlueDark text-ffaGold px-2 py-0.5 rounded-md border border-ffaGold/30">Georgia FFA • Junior Division (MS)</span>
+            <!-- Junior / Senior Division Switcher -->
+            <div class="inline-flex rounded-lg bg-ffaBlueDark/90 p-0.5 border border-white/20 text-[11px] font-bold">
+              <button onclick="setDivision('junior')" id="div-btn-junior" class="px-2.5 py-0.5 rounded-md bg-ffaGold text-ffaBlue transition">Junior (MS)</button>
+              <button onclick="setDivision('senior')" id="div-btn-senior" class="px-2.5 py-0.5 rounded-md text-white/80 hover:text-white transition">Senior (HS)</button>
+            </div>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight mt-0.5">
+            Livestock Evaluation CDE Study Hub
+          </h1>
+        </div>
+      </div>
+
+      <!-- Quick Stats Pill -->
+      <div class="flex items-center gap-3 bg-ffaBlueDark/80 px-3.5 py-2 rounded-xl border border-white/15 text-xs sm:text-sm">
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy text-ffaGold"></i>
+          <span class="text-slate-200">Quiz Score:</span>
+          <span id="header-quiz-score" class="font-bold text-white">0 / 0</span>
+        </div>
+        <span class="text-white/25">|</span>
+        <div class="flex items-center gap-1.5">
+          <i class="fa-solid fa-list-check text-ffaGold"></i>
+          <span class="text-slate-200">Prep:</span>
+          <span id="header-prep-pct" class="font-bold text-ffaGold">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="bg-ffaBlueDark border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex overflow-x-auto no-scrollbar gap-1 sm:gap-2 py-2" role="tablist">
+        <button onclick="switchTab('study')" id="tab-study" class="nav-tab active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-ffaGold text-ffaBlue shadow-sm">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Study Modules</span>
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>Practice Quizzes</span>
+        </button>
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-clone"></i>
+          <span>Flashcards</span>
+        </button>
+        <button onclick="switchTab('videos')" id="tab-videos" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-film"></i>
+          <span>Offline Video &amp; Ring</span>
+        </button>
+        <button onclick="switchTab('keepcull')" id="tab-keepcull" class="hidden nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-dna"></i>
+          <span>Keep / Cull &amp; EPDs</span>
+          <span class="text-[10px] font-extrabold uppercase bg-ffaGold text-ffaBlue px-1.5 py-0.2 rounded">SR</span>
+        </button>
+        <button onclick="switchTab('progress')" id="tab-progress" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/85 hover:bg-white/10">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>CDE Prep Checklist</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border-l-4 border-ffaGold flex items-center gap-3 text-sm font-medium">
+      <i id="toast-icon" class="fa-solid fa-circle-info text-ffaGold"></i>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: STUDY MODULES (ANATOMY, BREEDS, PLACING, NUTRITION)-->
+    <!-- ========================================================= -->
+    <section id="view-study" class="space-y-6">
+      <!-- Sub-Module Selector -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap gap-2">
+        <button onclick="switchStudySubmodule('anatomy')" id="sub-btn-anatomy" class="study-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ffaBlue text-white shadow-sm transition">
+          <i class="fa-solid fa-cow mr-1.5"></i>1. Anatomy &amp; Parts ID
+        </button>
+        <button onclick="switchStudySubmodule('breeds')" id="sub-btn-breeds" class="study-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i class="fa-solid fa-tags mr-1.5"></i>2. Breed Identification
+        </button>
+        <button onclick="switchStudySubmodule('placing')" id="sub-btn-placing" class="study-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i class="fa-solid fa-scale-balanced mr-1.5"></i>3. Judging &amp; Placing
+        </button>
+        <button onclick="switchStudySubmodule('nutrition')" id="sub-btn-nutrition" class="study-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i class="fa-solid fa-seedling mr-1.5"></i>4. Nutrition &amp; Health
+        </button>
+      </div>
+
+      <!-- SUB-MODULE 1: ANATOMY & PARTS ID -->
+      <div id="submodule-anatomy" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">Interactive Diagram</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Livestock External Anatomy &amp; Wholesale Cuts</h2>
+            <p class="text-sm text-slate-600">Select a species, then click any numbered pin on the diagram to study its name and judging importance.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="loadAnatomySpecies('beef')" id="anat-btn-beef" class="anat-species-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-ffaBlue text-white">Beef Cattle</button>
+            <button onclick="loadAnatomySpecies('swine')" id="anat-btn-swine" class="anat-species-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Swine</button>
+            <button onclick="loadAnatomySpecies('sheep')" id="anat-btn-sheep" class="anat-species-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Sheep</button>
+            <button onclick="loadAnatomySpecies('goat')" id="anat-btn-goat" class="anat-species-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Meat Goat</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-4 border border-slate-800 relative">
+            <div id="anatomy-svg-container" class="w-full aspect-[16/10] flex items-center justify-center">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-4">
+            <div id="anatomy-detail-card" class="bg-ffaBlueLight/50 border border-ffaBlue/20 rounded-2xl p-5 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-ffaBlue" id="anat-part-badge">Part #1</div>
+              <h3 class="text-xl font-extrabold text-slate-900" id="anat-part-name">Select a Pin</h3>
+              <p class="text-sm text-slate-700 leading-relaxed" id="anat-part-desc">Click any numbered pin to inspect anatomical location and judging significance.</p>
+            </div>
+            <div id="anatomy-parts-list" class="grid grid-cols-2 gap-2">
+              <!-- Quick-select buttons populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODULE 2: BREED IDENTIFICATION -->
+      <div id="submodule-breeds" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">Breed ID Reference</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Major Livestock Breeds &amp; Identifying Traits</h2>
+            <p class="text-sm text-slate-600">Tip: Swine breeds ending in <strong>"-shire"</strong> (Berkshire, Hampshire, Yorkshire) have <strong>erect</strong> ears!</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="renderBreeds('all')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ffaBlue text-white">All Breeds</button>
+            <button onclick="renderBreeds('Beef')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Beef</button>
+            <button onclick="renderBreeds('Swine')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Swine</button>
+            <button onclick="renderBreeds('Sheep')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Sheep</button>
+            <button onclick="renderBreeds('Goat')" class="breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Goat</button>
+          </div>
+        </div>
+        <div id="breeds-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- SUB-MODULE 3: JUDGING & PLACING -->
+      <div id="submodule-placing" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">Evaluation Priorities</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Market vs. Breeding Judging Priorities</h2>
+          <p class="text-sm text-slate-600">Always evaluate animals from the <strong>ground up</strong> (feet &amp; legs first) and match your priorities to the class type.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 space-y-2.5">
+            <h3 class="text-base font-extrabold text-amber-950"><i class="fa-solid fa-drumstick-bite text-amber-600 mr-1.5"></i>Market Animals (Steers, Barrows, Lambs, Wethers)</h3>
+            <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1.5">
+              <li><strong>Muscle &amp; Carcass Merit:</strong> Width of loin, quarter/ham/leg thickness, and natural expressiveness.</li>
+              <li><strong>Market Readiness (Finish):</strong> Adequate, uniform fat cover (~0.45 in. on steers; ~0.65 in. on hogs) without being overly fat or wasty.</li>
+              <li><strong>Growth &amp; Capacity:</strong> Bold spring of rib, deep flank, and efficient weight-for-age.</li>
+              <li><strong>Structural Soundness &amp; Balance:</strong> Must still walk freely and stand squarely on all four corners.</li>
+            </ol>
+          </div>
+          <div class="bg-ffaBlueLight/50 border border-ffaBlue/20 rounded-2xl p-5 space-y-2.5">
+            <h3 class="text-base font-extrabold text-ffaBlue"><i class="fa-solid fa-heart-pulse mr-1.5"></i>Breeding Females (Heifers, Gilts, Ewes, Does)</h3>
+            <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1.5">
+              <li><strong>Structural Soundness:</strong> Flexible pasterns, proper hock angle, level rump, and long, effortless stride.</li>
+              <li><strong>Body Volume &amp; Capacity:</strong> Deep heart girth and bold rib shape to carry offspring and forage efficiently.</li>
+              <li><strong>Femininity &amp; Maternal Traits:</strong> Clean-fronted, refined neck, and functional underline (6+ teats/side on gilts).</li>
+              <li><strong>Balance &amp; Adequate Muscle:</strong> Smoothly blended joints without coarse, masculine shoulders.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Interactive 4-Hog Mini Placing Drill -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-pencil text-ffaBlue mr-1.5"></i>Quick Warmup: 4-Market Hog Mini Placing Drill</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <span class="font-extrabold text-ffaBlue">#1 Hampshire Barrow</span>
+              <p class="text-slate-600 mt-1">Widest-based, heaviest-muscled ham and grooved loin, ideal 0.65" backfat, sound and flexible.</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <span class="font-extrabold text-ffaBlue">#2 Duroc Barrow</span>
+              <p class="text-slate-600 mt-1">Big-ribbed, fast-growing, and super sound on pasterns, though slightly narrower in his ham than #1.</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <span class="font-extrabold text-ffaBlue">#3 Crossbred Barrow</span>
+              <p class="text-slate-600 mt-1">Heavy-muscled behind, but post-legged, steep-rumped, and stiff in his rear stride.</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+              <span class="font-extrabold text-ffaBlue">#4 Yorkshire Barrow</span>
+              <p class="text-slate-600 mt-1">Long-bodied and clean, but narrowest, lightest-muscled, and tight-ribbed.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="checkMiniPlacing('1-2-3-4')" class="px-4 py-2 rounded-xl bg-ffaBlue hover:bg-ffaBlueDark text-white text-xs font-bold">1 - 2 - 3 - 4</button>
+            <button onclick="checkMiniPlacing('1-3-2-4')" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold">1 - 3 - 2 - 4</button>
+            <button onclick="checkMiniPlacing('2-1-3-4')" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold">2 - 1 - 3 - 4</button>
+          </div>
+          <div id="mini-placing-feedback" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- SUB-MODULE 4: NUTRITION & HEALTH -->
+      <div id="submodule-nutrition" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">Written Exam Prep</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Ruminant Digestion, Nutrients &amp; Gestation Reference</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+            <h3 class="text-sm font-extrabold text-ffaBlue uppercase">4 Ruminant Stomach Compartments</h3>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+              <li><strong>1. Rumen (Paunch):</strong> Largest compartment (~80%); microbial fermentation vat breaking down fiber/roughage.</li>
+              <li><strong>2. Reticulum (Honeycomb):</strong> Traps heavy swallowed objects ("hardware disease") and aids regurgitation.</li>
+              <li><strong>3. Omasum (Manyplies):</strong> Absorbs water and volatile fatty acids through book-like folds.</li>
+              <li><strong>4. Abomasum (True Stomach):</strong> Secretes hydrochloric acid and digestive enzymes, just like a non-ruminant.</li>
+            </ul>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+            <h3 class="text-sm font-extrabold text-ffaBlue uppercase">6 Essential Nutrients</h3>
+            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+              <li><strong>Water:</strong> Most vital nutrient; regulates body temperature and nutrient transport.</li>
+              <li><strong>Carbohydrates:</strong> Primary energy source (corn, barley, oats, pasture).</li>
+              <li><strong>Fats / Lipids:</strong> Concentrated energy (2.25x the energy of carbohydrates).</li>
+              <li><strong>Proteins:</strong> Builds muscle, milk, wool, and enzymes (soybean meal, alfalfa).</li>
+              <li><strong>Minerals:</strong> Macro (Calcium, Phosphorus, Salt) &amp; Micro (Selenium, Copper, Zinc).</li>
+              <li><strong>Vitamins:</strong> Fat-soluble (A, D, E, K) and Water-soluble (B-complex, C).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-ffaBlue text-white">
+              <tr>
+                <th class="p-3">Species</th>
+                <th class="p-3">Gestation Length</th>
+                <th class="p-3">Parturition</th>
+                <th class="p-3">Castrated Male</th>
+                <th class="p-3">Young Female</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr><td class="p-3 font-bold">Cattle</td><td class="p-3">~283 days</td><td class="p-3">Calving</td><td class="p-3">Steer</td><td class="p-3">Heifer</td></tr>
+              <tr><td class="p-3 font-bold">Swine</td><td class="p-3">114 days (3m 3w 3d)</td><td class="p-3">Farrowing</td><td class="p-3">Barrow</td><td class="p-3">Gilt</td></tr>
+              <tr><td class="p-3 font-bold">Sheep</td><td class="p-3">~147–150 days</td><td class="p-3">Lambing</td><td class="p-3">Wether</td><td class="p-3">Ewe Lamb</td></tr>
+              <tr><td class="p-3 font-bold">Goats</td><td class="p-3">~150 days</td><td class="p-3">Kidding</td><td class="p-3">Wether</td><td class="p-3">Doeling</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: PRACTICE QUIZZES                                   -->
+    <!-- ========================================================= -->
+    <section id="view-quiz" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">CDE Written Exam Drill</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Livestock Knowledge Practice Quiz</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-xs sm:text-sm font-bold bg-slate-100 px-3.5 py-2 rounded-xl">
+              Accuracy: <span id="quiz-accuracy-display" class="text-ffaBlue">0% (0/0)</span>
+            </div>
+            <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setQuizCategory('All')" class="quiz-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ffaBlue text-white shadow-sm">All Topics</button>
+          <button onclick="setQuizCategory('Breed ID')" class="quiz-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Breed ID</button>
+          <button onclick="setQuizCategory('Anatomy')" class="quiz-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Anatomy</button>
+          <button onclick="setQuizCategory('Judging')" class="quiz-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Judging</button>
+          <button onclick="setQuizCategory('General Knowledge')" class="quiz-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">General Knowledge</button>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="quiz-q-counter" class="text-xs font-bold text-slate-500">Question 1</span>
+            <span id="quiz-q-badge" class="text-xs font-bold uppercase px-2.5 py-1 rounded-lg bg-ffaGold text-ffaBlue">Topic</span>
+          </div>
+          <h3 id="quiz-q-text" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">Loading question...</h3>
+          <div id="quiz-options" class="space-y-2.5"></div>
+          <div id="quiz-explanation" class="hidden"></div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="flex items-center justify-between pt-2">
+          <button id="quiz-prev-btn" onclick="prevQuizQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-700 disabled:opacity-40">
+            ← Previous
+          </button>
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-ffaBlue hover:bg-ffaBlueDark text-white text-xs sm:text-sm font-bold shadow-sm">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: 3D FLIP FLASHCARDS                                 -->
+    <!-- ========================================================= -->
+    <section id="view-flashcards" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">Rapid Recall</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Livestock CDE Flip Flashcards</h2>
+            <p class="text-sm text-slate-600">Tap the card to flip between the term/breed and its definition.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="filterFlashcards('All')" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ffaBlue text-white">All</button>
+            <button onclick="filterFlashcards('Breeds')" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Breeds</button>
+            <button onclick="filterFlashcards('Anatomy')" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Anatomy</button>
+            <button onclick="filterFlashcards('Terminology')" class="fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Terminology</button>
+          </div>
+        </div>
+
+        <!-- 3D Card Container -->
+        <div class="max-w-xl mx-auto">
+          <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer h-64 sm:h-72 select-none">
+            <div id="flashcard-inner" class="transform-style-3d relative w-full h-full">
+              <!-- Front -->
+              <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-ffaBlue to-ffaBlueDark text-white rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-lg border-4 border-ffaGold">
+                <span id="fc-front-cat" class="text-xs font-bold uppercase tracking-widest text-ffaGold mb-2">Category</span>
+                <h3 id="fc-front-text" class="text-2xl sm:text-3xl font-extrabold">Card Front</h3>
+                <span class="mt-6 text-xs text-white/70"><i class="fa-solid fa-hand-pointer mr-1"></i> Tap card to flip</span>
+              </div>
+              <!-- Back -->
+              <div class="backface-hidden rotate-y-180 absolute inset-0 bg-white text-slate-900 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-lg border-4 border-ffaBlue">
+                <span class="text-xs font-bold uppercase tracking-widest text-ffaBlue mb-2">Definition &amp; Key Traits</span>
+                <p id="fc-back-text" class="text-base sm:text-lg font-bold leading-relaxed text-slate-800">Card Back</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mt-5">
+            <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-700">← Prev</button>
+            <span id="fc-counter" class="text-xs sm:text-sm font-bold text-slate-600">1 / 12</span>
+            <button onclick="shuffleFlashcards()" class="px-3.5 py-2.5 rounded-xl bg-ffaGoldLight border border-ffaGold text-amber-950 text-xs sm:text-sm font-bold"><i class="fa-solid fa-shuffle mr-1"></i>Shuffle</button>
+            <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-ffaBlue text-white text-xs sm:text-sm font-bold">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: OFFLINE VIDEO & RANDOMIZED JUDGING RING            -->
+    <!-- ========================================================= -->
+    <section id="view-videos" class="hidden space-y-6">
+      <!-- Part A: Built-In Randomized 4-Animal Judging Simulator -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">100% Unblocked • Works Offline</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Built-In Randomized Judging Ring Simulator</h2>
+            <p class="text-sm text-slate-600">Generates a completely randomized 4-animal lineup every time across all 8 Georgia FFA class types.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sim-class-select" onchange="loadSimClass()" class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800">
+              <option value="steers">Beef: Market Steers</option>
+              <option value="heifers">Beef: Breeding Heifers</option>
+              <option value="hogs">Swine: Market Hogs (Barrows)</option>
+              <option value="gilts">Swine: Breeding Gilts</option>
+              <option value="lambs">Sheep: Market Lambs</option>
+              <option value="ewes">Sheep: Breeding Ewes</option>
+              <option value="goats">Goat: Market Goats (Wethers)</option>
+              <option value="does">Goat: Breeding Does</option>
+            </select>
+            <button onclick="loadSimClass()" class="px-3.5 py-2 rounded-xl bg-ffaGold hover:bg-ffaGoldDark text-ffaBlue font-extrabold text-xs sm:text-sm shadow-sm">
+              <i class="fa-solid fa-shuffle mr-1"></i> New Random Class
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage & View Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+              <div id="sim-stage-svg" class="w-full aspect-[16/9]"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setSimStep(0)" id="sim-view-0" class="sim-view-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-ffaBlue text-white">1. Side Profile</button>
+                <button onclick="setSimStep(1)" id="sim-view-1" class="sim-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">2. Rear View</button>
+                <button onclick="setSimStep(2)" id="sim-view-2" class="sim-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">3. Top / Loin View</button>
+              </div>
+              <button onclick="toggleSimAutoplay()" id="sim-autoplay-btn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                <i class="fa-solid fa-play mr-1"></i> Auto-Walk Ring
+              </button>
+            </div>
+          </div>
+
+          <!-- Scratchpad & Official Placing Submission -->
+          <div class="lg:col-span-4 flex flex-col justify-between space-y-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="space-y-2">
+              <label class="text-xs font-extrabold uppercase text-ffaBlue block"><i class="fa-solid fa-note-sticky mr-1"></i>Judging Card Notes</label>
+              <textarea id="sim-scratchpad" oninput="saveScratchpad()" rows="4" placeholder="Jot down top pair, middle pair, and bottom pair notes..." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-ffaBlue"></textarea>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold uppercase text-slate-800">Select Your Official Placing:</div>
+              <div id="sim-placing-options" class="grid grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sim-result-box" class="hidden"></div>
+      </div>
+
+      <!-- Part B: Unblocked Local / GitHub Repo MP4 Video Player -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">No YouTube Required</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Local Chromebook &amp; GitHub Repo MP4 Player</h2>
+          <p class="text-sm text-slate-600">Play downloaded `.mp4` judging classes from your Chromebook/USB drive or `.mp4` files uploaded to your GitHub repository.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 aspect-video flex items-center justify-center relative">
+              <video id="local-video-player" controls class="w-full h-full hidden"></video>
+              <div id="video-placeholder-msg" class="text-center p-6 text-slate-400 space-y-2">
+                <i class="fa-solid fa-film text-3xl text-ffaGold"></i>
+                <p class="text-xs sm:text-sm font-semibold text-white">No video loaded yet</p>
+                <p class="text-xs">Choose an MP4 file from your Chromebook below or click a saved GitHub repo clip.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-ffaBlue hover:bg-ffaBlueDark text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-folder-open"></i> Choose Local MP4 File
+                <input type="file" accept="video/*" onchange="loadLocalVideoFile(event)" class="hidden" />
+              </label>
+              <div class="flex items-center gap-1.5 text-xs font-bold">
+                <span class="text-slate-600">Speed:</span>
+                <button onclick="setVideoSpeed(0.5)" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100">0.5x</button>
+                <button onclick="setVideoSpeed(1)" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100">1x</button>
+                <button onclick="setVideoSpeed(1.5)" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100">1.5x</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GitHub Repo Playlist & Timestamped Notes -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase text-ffaBlue">GitHub Repo MP4 Playlist</h3>
+              <div class="flex gap-2">
+                <input id="repo-video-title" type="text" placeholder="Title (e.g. Market Steers)" class="w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+                <input id="repo-video-path" type="text" placeholder="Path (e.g. videos/steers.mp4)" class="w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <button onclick="addRepoVideo()" class="w-full py-2 rounded-xl bg-ffaGold hover:bg-ffaGoldDark text-ffaBlue font-extrabold text-xs">
+                + Add Repo Video to Playlist
+              </button>
+              <div id="repo-videos-list" class="space-y-1.5 pt-1 max-h-36 overflow-y-auto"></div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+              <h3 class="text-xs font-extrabold uppercase text-slate-800">Timestamped Ring Notes</h3>
+              <div class="flex gap-2">
+                <input id="ts-note-input" type="text" placeholder="e.g. #2 tracks wider off rear..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+                <button onclick="addTimestampNote()" class="px-3 py-1.5 rounded-xl bg-ffaBlue text-white text-xs font-bold">Pin Time</button>
+              </div>
+              <div id="ts-notes-list" class="space-y-1 max-h-28 overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4B (SENIOR DIVISION): KEEP / CULL & EPD SIMULATOR     -->
+    <!-- ========================================================= -->
+    <section id="view-keepcull" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">High School Senior CDE Event</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-900 bg-ffaGold px-2.5 py-1 rounded-lg">Performance Data</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Keep / Cull Breeding &amp; EPD Selection Drill</h2>
+            <p class="text-sm text-slate-600">Read the farm scenario and evaluate the 8 breeding candidates using EPDs (Expected Progeny Differences) and phenotypic traits. Select the <strong>4 best animals to KEEP</strong>!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="kc-scenario-select" onchange="loadKeepCullScenario()" class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800">
+              <option value="heifers">Scenario 1: Commercial Replacement Heifers</option>
+              <option value="gilts">Scenario 2: Maternal Landrace/Yorkshire Gilts</option>
+              <option value="ewes">Scenario 3: Terminal-Cross Ewe Flock</option>
+            </select>
+            <button onclick="loadKeepCullScenario()" class="px-3.5 py-2 rounded-xl bg-ffaGold hover:bg-ffaGoldDark text-ffaBlue font-extrabold text-xs sm:text-sm shadow-sm">
+              <i class="fa-solid fa-shuffle mr-1"></i> New Random Set
+            </button>
+          </div>
+        </div>
+
+        <!-- Scenario Goal Box -->
+        <div id="kc-scenario-box" class="bg-ffaBlueLight/60 border-l-4 border-ffaBlue rounded-xl p-4 space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- 8 Animal Cards Grid -->
+        <div id="kc-animals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Submit Keep Selection Bar -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm font-bold text-slate-800">
+            Selected to KEEP: <span id="kc-selected-count" class="text-ffaBlue text-base">0 / 4</span>
+            <span id="kc-selected-list" class="text-slate-500 font-normal ml-2">(Click 4 cards above)</span>
+          </div>
+          <button onclick="submitKeepCull()" id="kc-submit-btn" class="px-5 py-2.5 rounded-xl bg-ffaBlue hover:bg-ffaBlueDark text-white font-extrabold text-xs sm:text-sm shadow-sm disabled:opacity-40" disabled>
+            Submit Keep / Cull Card
+          </button>
+        </div>
+
+        <div id="kc-feedback-box" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: CDE PREP CHECKLIST & PROGRESS TRACKER              -->
+    <!-- ========================================================= -->
+    <section id="view-progress" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ffaBlue bg-ffaBlueLight px-2.5 py-1 rounded-lg">Road to State &amp; Area CDE</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Georgia FFA Junior Livestock CDE Prep Checklist</h2>
+            <p class="text-sm text-slate-600">Check off milestones as you prepare with your middle school FFA chapter team.</p>
+          </div>
+          <button onclick="resetChecklist()" class="self-start sm:self-center px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-600">
+            Reset Checklist
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="my-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="flex items-center justify-between text-sm font-bold mb-2">
+            <span class="text-slate-800">Overall CDE Readiness</span>
+            <span id="checklist-progress-label" class="text-ffaBlue">0 of 10 Completed (0%)</span>
+          </div>
+          <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+            <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-ffaBlue to-ffaGold transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Checklist Items -->
+        <div id="checklist-container" class="space-y-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-semibold text-slate-700">
+        <i class="fa-solid fa-award text-ffaBlue mr-1"></i> Built for Georgia Middle School FFA Members • Livestock Evaluation CDE
+      </div>
+      <div>
+        "Learning to Do, Doing to Learn, Earning to Live, Living to Serve."
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION DATA & INTERACTIVE JAVASCRIPT                 -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 5. DEFAULT REPO VIDEOS & RANDOMIZED JUDGING SIMULATOR DATA
+    // ---------------------------------------------------------
+    const DEFAULT_REPO_VIDEOS = [
+      { title: "Sample: Market Steers Class", path: "videos/market-steers.mp4" },
+      { title: "Sample: Breeding Gilts Class", path: "videos/breeding-gilts.mp4" }
+    ];
+
+    const SIM_CLASS_TEMPLATES = {
+      steers: {
+        label: "Beef: Market Steers",
+        colors: ["#7c2d12", "#1e293b", "#92400e", "#d6d3d1"],
+        tiers: [
+          { len: 138, depth: 62, rearW: 54, loinW: 50, desc: "Thickest stifle & wide loin, ideal 0.45\" finish, tracks square", note: "leads the class with unmatched muscle volume, carcass cutability, and structural balance" },
+          { len: 134, depth: 60, rearW: 48, loinW: 45, desc: "Deep-ribbed, clean-brisketed, balanced, slightly leaner", note: "follows closely with superior rib capacity, trimness, and soundness over the bottom pair" },
+          { len: 130, depth: 56, rearW: 45, loinW: 42, desc: "Heavy-boned & muscular, slightly post-legged behind", note: "out-muscles the 4th-place steer through the quarter and loin despite being a notch stiffer behind" },
+          { len: 124, depth: 48, rearW: 36, loinW: 34, desc: "Narrow-chested, flat-ribbed, lightest-muscled steer", note: "places 4th as the narrowest, lightest-muscled, and least market-ready steer in the class" }
+        ]
+      },
+      heifers: {
+        label: "Beef: Breeding Heifers",
+        colors: ["#1e293b", "#7c2d12", "#b45309", "#dc2626"],
+        tiers: [
+          { len: 140, depth: 64, rearW: 50, loinW: 46, desc: "Bold-ribbed, feminine-fronted, wide pins, fluid stride", note: "combines elite brood-cow volume, angularity, and effortless structural soundness" },
+          { len: 136, depth: 60, rearW: 46, loinW: 44, desc: "Deep-flanked, square-hipped, sound feet & legs", note: "offers tremendous spring of rib and maternal balance to place comfortably in 2nd" },
+          { len: 132, depth: 55, rearW: 44, loinW: 42, desc: "Stout & thick-made, slightly coarse in her shoulder", note: "brings more body depth and base width than 4th, though a bit bolder through her front" },
+          { len: 126, depth: 48, rearW: 36, loinW: 34, desc: "Tight-ribbed, steep-rumped, short-strided behind", note: "rounds out the class as the shallowest-bodied, tightest-ribbed, and shortest-strided heifer" }
+        ]
+      },
+      hogs: {
+        label: "Swine: Market Hogs (Barrows)",
+        colors: ["#1e293b", "#be123c", "#f1f5f9", "#475569"],
+        tiers: [
+          { len: 138, depth: 60, rearW: 56, loinW: 52, desc: "Grooved butterfly loin, bulging ham, flexible pasterns", note: "dominates the class with expressive muscle shape, ideal backfat, and athletic movement" },
+          { len: 135, depth: 58, rearW: 50, loinW: 46, desc: "Big-ribbed, clean-jowled, super sound on concrete", note: "pairs genuine rib dimension with durable, shock-absorbing pasterns to secure 2nd" },
+          { len: 129, depth: 54, rearW: 48, loinW: 44, desc: "Wide-based & muscular, slightly steep in the rump", note: "holds a clear advantage in ham thickness and carcass merit over the bottom barrow" },
+          { len: 125, depth: 47, rearW: 36, loinW: 34, desc: "Narrow-made, flat-loined, lacks muscle expression", note: "places last as the narrowest-based, lightest-muscled hog in the ring" }
+        ]
+      },
+      gilts: {
+        label: "Swine: Breeding Gilts",
+        colors: ["#f8fafc", "#1e293b", "#be123c", "#334155"],
+        tiers: [
+          { len: 142, depth: 62, rearW: 50, loinW: 46, desc: "7x7 functional underline, deep flank, cushioned stride", note: "sets the standard for maternal longevity, underline quality, and flexible structure" },
+          { len: 137, depth: 59, rearW: 47, loinW: 44, desc: "6x7 underline, bold-sprung rib, level rump", note: "follows in 2nd with a clean, feminine front end and strong maternal rib shape" },
+          { len: 131, depth: 54, rearW: 45, loinW: 42, desc: "6x6 underline, stout-featured, slightly upright in knee", note: "beats 4th in body capacity and underline prominence despite being slightly straighter in front" },
+          { len: 126, depth: 48, rearW: 37, loinW: 35, desc: "Narrow chest floor, tight-ribbed, stiff rear hock", note: "places 4th as the frailest, tightest-ribbed gilt with the least structural flex" }
+        ]
+      },
+      lambs: {
+        label: "Sheep: Market Lambs",
+        colors: ["#334155", "#1e293b", "#e2e8f0", "#78350f"],
+        tiers: [
+          { len: 136, depth: 58, rearW: 54, loinW: 50, desc: "Firm, wide rack & loin, thick leg, level dock", note: "wins decisively with superior rack-to-loin muscle volume and trim carcass finish" },
+          { len: 133, depth: 56, rearW: 48, loinW: 45, desc: "Long-bodied, clean-fronted, square-tracking", note: "exhibits great extension of skeleton and natural firmness to hold 2nd" },
+          { len: 128, depth: 52, rearW: 45, loinW: 42, desc: "Thick-ended & muscular, slightly rounder-ribbed", note: "carries noticeably more leg bulge and loin width than the 4th-place lamb" },
+          { len: 123, depth: 46, rearW: 35, loinW: 33, desc: "Narrow rack, light-legged, under-finished", note: "places 4th as the narrowest, lightest-muscled, and least finished lamb" }
+        ]
+      },
+      ewes: {
+        label: "Sheep: Breeding Ewes",
+        colors: ["#f1f5f9", "#334155", "#1e293b", "#94a3b8"],
+        tiers: [
+          { len: 139, depth: 61, rearW: 49, loinW: 45, desc: "Long-necked, deep-ribbed, wide dock, sound hocks", note: "exemplifies brood-ewe balance, rib capacity, and true skeletal correctness" },
+          { len: 135, depth: 58, rearW: 46, loinW: 43, desc: "Bold-sprung, level topline, clean-jointed", note: "combines maternal volume with a level rump and sound feet to place 2nd" },
+          { len: 130, depth: 54, rearW: 43, loinW: 40, desc: "Deep-flanked, moderate frame, slightly close at hocks", note: "excels in spring of rib and body depth over the narrow-made 4th-place ewe" },
+          { len: 124, depth: 47, rearW: 35, loinW: 33, desc: "Shallow-bodied, narrow chest, post-legged", note: "finishes 4th as the shallowest-ribbed and most structurally restricted ewe" }
+        ]
+      },
+      goats: {
+        label: "Goat: Market Goats (Wethers)",
+        colors: ["#78350f", "#f8fafc", "#1e293b", "#92400e"],
+        tiers: [
+          { len: 136, depth: 58, rearW: 54, loinW: 50, desc: "Thick inner/outer thigh, wide loin, crisp handle", note: "leads with superior stifle/thigh muscling, loin width, and fresh market condition" },
+          { len: 132, depth: 55, rearW: 48, loinW: 45, desc: "Big-ribbed, level-topped, wide-tracking", note: "brings a bold rib cage and square base width to place a solid 2nd" },
+          { len: 128, depth: 52, rearW: 44, loinW: 42, desc: "Muscular forearm & loin, slightly steep in croup", note: "out-muscles 4th through the rack and leg despite a slightly steeper croup" },
+          { len: 122, depth: 46, rearW: 35, loinW: 33, desc: "Fine-boned, flat-quartered, narrow chest", note: "places 4th as the lightest-muscled and narrowest-based wether in the class" }
+        ]
+      },
+      does: {
+        label: "Goat: Breeding Does",
+        colors: ["#78350f", "#92400e", "#f8fafc", "#451a03"],
+        tiers: [
+          { len: 139, depth: 62, rearW: 49, loinW: 45, desc: "Deep-bodied, feminine wedge, wide pins, sound stride", note: "blends maternal wedge shape, deep heart girth, and fluid structural soundness" },
+          { len: 135, depth: 58, rearW: 46, loinW: 43, desc: "Long-bodied, bold-ribbed, clean-fronted", note: "offers tremendous body length and capacity to secure 2nd place" },
+          { len: 130, depth: 54, rearW: 43, loinW: 40, desc: "Stout-featured & broody, slightly straight behind", note: "holds a clear advantage in rib spring and broodiness over the 4th-place doe" },
+          { len: 124, depth: 47, rearW: 35, loinW: 33, desc: "Shallow-flanked, narrow-pinned, frail-boned", note: "places 4th as the shallowest-bodied and narrowest-made doe in the lineup" }
+        ]
+      }
+    };
+
+    let currentSimAnimals = [];
+    let currentSimOfficialOrder = [];
+    let currentSimViewIdx = 0;
+
+    // ---------------------------------------------------------
+    // 1. ANATOMY & BREED DATA
+    // ---------------------------------------------------------
+    const ANATOMY_DATA = {
+      beef: {
+        color: "#7c2d12",
+        pins: [
+          { id: 1, x: 145, y: 120, name: "Poll & Crest", desc: "Top of the head and upper neck. Bulls show thicker crests; heifers should be clean and feminine." },
+          { id: 2, x: 195, y: 215, name: "Brisket", desc: "Lower chest floor between front legs. Market steers should be clean and trim in the brisket without excess waste." },
+          { id: 3, x: 270, y: 125, name: "Forerib & Heart Girth", desc: "Indicates chest capacity and respiratory volume—vital for growth and breeding longevity." },
+          { id: 4, x: 355, y: 115, name: "Loin", desc: "Top back muscle between the ribs and hooks; yields high-value T-bone, porterhouse, and strip steaks." },
+          { id: 5, x: 430, y: 112, name: "Hooks & Pins", desc: "Hip bones (hooks) and tailhead bones (pins). Wide, level hooks and pins allow easy calving in heifers." },
+          { id: 6, x: 455, y: 175, name: "Stifle & Quarter", desc: "Widest muscle area in the hindquarter; key indicator of true carcass muscle volume." },
+          { id: 7, x: 350, y: 210, name: "Rear Flank", desc: "Lower rear underline. Deep flanks signal feed capacity and fleshing ability." },
+          { id: 8, x: 440, y: 245, name: "Hock & Pastern", desc: "Rear leg joints. Proper hock angle and flexible pasterns are essential for structural soundness." }
+        ]
+      },
+      swine: {
+        color: "#be123c",
+        pins: [
+          { id: 1, x: 145, y: 165, name: "Jowl", desc: "Lower jaw/throat area. Market hogs and breeding gilts should be clean and trim in the jowl." },
+          { id: 2, x: 235, y: 115, name: "Blade / Shoulder", desc: "Front shoulder assembly. Should lay smoothly into the forerib without being coarse." },
+          { id: 3, x: 335, y: 110, name: "Loin (Butterfly)", desc: "Top muscle along the back; judges look for a wide, grooved 'butterfly' loin shape." },
+          { id: 4, x: 435, y: 120, name: "Rump", desc: "Should be long and level from hip to tailhead rather than steep or tucked." },
+          { id: 5, x: 455, y: 175, name: "Ham", desc: "Hindquarter muscle mass; must be wide, deep, and expressive down toward the hock." },
+          { id: 6, x: 320, y: 205, name: "Underline (Teats)", desc: "Breeding gilts must have at least 6 functional, evenly spaced teats per side (12 total)." },
+          { id: 7, x: 215, y: 255, name: "Knee & Front Pastern", desc: "Front pasterns act as shock absorbers on concrete; avoid buck-kneed or straight-pasterned hogs." },
+          { id: 8, x: 440, y: 255, name: "Rear Hock & Dewclaws", desc: "Hogs should track wide and flex easily through the hock and rear pastern." }
+        ]
+      },
+      sheep: {
+        color: "#475569",
+        pins: [
+          { id: 1, x: 245, y: 120, name: "Rack", desc: "Upper rib cage behind the shoulder; produces high-value rib chops and must handle firmly." },
+          { id: 2, x: 345, y: 115, name: "Loin", desc: "Muscle between the last rib and hip; judges handle for width, depth, and firmness." },
+          { id: 3, x: 440, y: 125, name: "Dock", desc: "Tailhead region. Should be wide, level, and trim without excessive fat pockets." },
+          { id: 4, x: 450, y: 180, name: "Leg of Lamb", desc: "Primary hindquarter muscle; judges feel inside and outside the leg for thickness." },
+          { id: 5, x: 295, y: 195, name: "Rib Spring & Flank", desc: "Bold spring of rib creates volume and capacity in both market lambs and brood ewes." },
+          { id: 6, x: 205, y: 245, name: "Forearm & Cannon", desc: "Bone substance indicator; heavy-boned lambs typically carry more muscle." }
+        ]
+      },
+      goat: {
+        color: "#78350f",
+        pins: [
+          { id: 1, x: 185, y: 135, name: "Withers & Neck", desc: "Shoulders should blend smoothly into a long, clean, extended neck." },
+          { id: 2, x: 265, y: 125, name: "Rack & Forerib", desc: "Produces rib chops; must be wide, bold-sprung, and firm to the touch." },
+          { id: 3, x: 350, y: 120, name: "Loin", desc: "Critical carcass cut; judges handle across the loin edge for width and muscle depth." },
+          { id: 4, x: 435, y: 130, name: "Croup & Pins", desc: "Pelvic region from hips to tailhead; wide pins support kidding ease in breeding does." },
+          { id: 5, x: 450, y: 180, name: "Inner & Outer Thigh", desc: "Hindquarter muscle volume; meat goats should bulge through both inner and outer thigh." },
+          { id: 6, x: 205, y: 245, name: "Forearm & Pasterns", desc: "Muscular forearm indicates overall carcass muscling; pasterns must stay strong." }
+        ]
+      }
+    };
+
+    const BREEDS_DATA = [
+      { name: "Angus", species: "Beef", origin: "Scotland", traits: "Solid black, naturally polled (hornless). Known for superior marbling, maternal calving ease, and carcass quality." },
+      { name: "Hereford", species: "Beef", origin: "England", traits: "Red body with a distinct white face, crest, underline, and tail switch. Known for hardiness and docility." },
+      { name: "Charolais", species: "Beef", origin: "France", traits: "Solid white to cream coat with a pink muzzle. Heavy-muscled terminal sire breed adding growth and cutability." },
+      { name: "Simmental", species: "Beef", origin: "Switzerland", traits: "Traditionally red/white spotted or solid black/red in the U.S. Dual-purpose growth and maternal milk breed." },
+      { name: "Brahman", species: "Beef", origin: "India / U.S.", traits: "Distinctive shoulder hump, loose dewlap skin, and long drooped ears. Heat, insect, and humidity tolerant." },
+      { name: "Duroc", species: "Swine", origin: "United States", traits: "Solid red (light golden to dark cherry) with drooped ears. Fast-growing, heavy-muscled terminal breed." },
+      { name: "Hampshire", species: "Swine", origin: "England / U.S.", traits: "Black body with a white belt around the shoulders/front legs and ERECT ears. Lean, heavy-muscled carcass breed." },
+      { name: "Yorkshire", species: "Swine", origin: "England", traits: "Solid white with ERECT ears. Known as the 'Mother Breed' for large litters and milking ability." },
+      { name: "Berkshire", species: "Swine", origin: "England", traits: "Black with 6 white points (4 feet, snout, tail switch) and ERECT ears. Prized for pork marbling and tenderness." },
+      { name: "Chester White", species: "Swine", origin: "Pennsylvania", traits: "Solid white with medium-sized DROOPED ears. Durable maternal breed with strong mothering instincts." },
+      { name: "Poland China", species: "Swine", origin: "Ohio", traits: "Black with 6 white points and DROOPED ears (distinguished from Berkshire by its drooped ears)." },
+      { name: "Suffolk", species: "Sheep", origin: "England", traits: "Solid black, wool-free face and legs with white body wool. Top terminal meat sire breed." },
+      { name: "Hampshire", species: "Sheep", origin: "England", traits: "Dark brown/black face and legs with wool cap on forehead and wool on lower legs." },
+      { name: "Dorset", species: "Sheep", origin: "England", traits: "All-white face, legs, and fleece. Famous for out-of-season breeding ability and heavy milk production." },
+      { name: "Rambouillet", species: "Sheep", origin: "France", traits: "White face with wool covering head/legs; fine-wool range breed with strong flocking instinct." },
+      { name: "Boer", species: "Goat", origin: "South Africa", traits: "White body with a reddish-brown head, white blaze, and long pendulous ears. Premier meat goat breed." },
+      { name: "Kiko", species: "Goat", origin: "New Zealand", traits: "Often white or solid colors; hardy, parasite-resistant meat goat developed for low-input pasture systems." },
+      { name: "Spanish", species: "Goat", origin: "Spain / Texas", traits: "Variable coat colors and twisted horns; extremely hardy brush-clearing and maternal meat goat." }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. PRACTICE QUIZ QUESTIONS (JUNIOR & SENIOR)
+    // ---------------------------------------------------------
+    const QUIZ_QUESTIONS = [
+      {
+        category: "Breed ID",
+        question: "Which beef cattle breed originated in Scotland, is solid black, and is naturally polled?",
+        options: ["Hereford", "Angus", "Charolais", "Brahman"],
+        correct: 1,
+        explanation: "Angus cattle originated in Scotland, are naturally polled (no horns), and are famous for marbling."
+      },
+      {
+        category: "Breed ID",
+        question: "How do you tell a Berkshire pig apart from a Poland China pig if both are black with six white points?",
+        options: ["Berkshires have erect ears; Poland Chinas have drooped ears", "Berkshires are solid red", "Poland Chinas have a white belt", "Berkshires have curly horns"],
+        correct: 0,
+        explanation: "Remember the '-shire' rule: Berkshire has erect ears, while Poland China has drooped ears!"
+      },
+      {
+        category: "Breed ID",
+        question: "Which cattle breed has a prominent hump over the shoulders, excess dewlap skin, and high heat tolerance?",
+        options: ["Simmental", "Shorthorn", "Brahman", "Limousin"],
+        correct: 2,
+        explanation: "Brahman (Bos indicus) cattle have sweat glands, a shoulder hump, and loose skin that help them thrive in hot Georgia summers."
+      },
+      {
+        category: "Breed ID",
+        question: "According to the swine ear rule, which of the following breeds has ERECT (up) ears?",
+        options: ["Chester White", "Duroc", "Berkshire", "Poland China"],
+        correct: 2,
+        explanation: "Swine breeds ending in '-shire' (Berkshire, Hampshire, Yorkshire) have erect ears!"
+      },
+      {
+        category: "Breed ID",
+        question: "Which sheep breed has a solid black, wool-free face and legs with white body wool?",
+        options: ["Suffolk", "Dorset", "Rambouillet", "Southdown"],
+        correct: 0,
+        explanation: "Suffolk sheep have completely black, wool-free heads and legs, making them easy to distinguish from Hampshires (which have wool on their face/legs)."
+      },
+      {
+        category: "Breed ID",
+        question: "Boer goats originated in which country and are easily identified by what color pattern?",
+        options: ["Switzerland; solid black", "South Africa; white body with reddish-brown head", "England; roan coat", "New Zealand; solid red"],
+        correct: 1,
+        explanation: "Boer goats were developed in South Africa and typically have a white body with a reddish-brown head and long drooped ears."
+      },
+      {
+        category: "Anatomy",
+        question: "Which compartment of the ruminant stomach is known as the 'true stomach' because it secretes digestive acids and enzymes?",
+        options: ["Rumen", "Reticulum", "Omasum", "Abomasum"],
+        correct: 3,
+        explanation: "The abomasum functions just like a monogastric stomach, using hydrochloric acid and enzymes to break down feed."
+      },
+      {
+        category: "Anatomy",
+        question: "Where is the 'stifle' located on a market steer, and why do judges inspect it?",
+        options: ["On the lower jaw; checks teeth alignment", "In the hindquarter; measures true muscle thickness", "Between the front legs; measures fat", "Above the ear; checks horn growth"],
+        correct: 1,
+        explanation: "The stifle is the widest muscle region of the hindquarter and is a key indicator of carcass muscle volume."
+      },
+      {
+        category: "Anatomy",
+        question: "What is the minimum number of functional, evenly spaced teats per side required on a sound breeding gilt?",
+        options: ["4 per side", "5 per side", "6 per side", "8 per side"],
+        correct: 2,
+        explanation: "A sound breeding gilt should have at least 6 functional teats on each side (12 total) with no inverted or pin nipples."
+      },
+      {
+        category: "Anatomy",
+        question: "Which wholesale cut of pork comes from the top back muscle between the shoulder and rump?",
+        options: ["Boston Butt", "Picnic Shoulder", "Loin", "Belly"],
+        correct: 2,
+        explanation: "The pork loin runs along the topline and yields pork chops and tenderloins."
+      },
+      {
+        category: "Judging",
+        question: "When judging a class of breeding heifers, which trait is the MOST important priority?",
+        options: ["Maximum backfat thickness", "Structural soundness and skeletal correctness", "Largest brisket", "Shortest neck"],
+        correct: 1,
+        explanation: "Breeding females must travel comfortably on sound feet and legs to graze pastures and carry calves for years."
+      },
+      {
+        category: "Judging",
+        question: "What structural defect describes a rear leg that is too straight at the hock, causing a stiff, choppy stride?",
+        options: ["Sickle-hocked", "Post-legged", "Buck-kneed", "Splay-footed"],
+        correct: 1,
+        explanation: "Post-legged animals lack proper angle (flex) in their hocks, which leads to joint stiffness and unsoundness."
+      },
+      {
+        category: "Judging",
+        question: "What is the ideal 12th-rib backfat thickness for a Choice market steer?",
+        options: ["0.05 inches", "0.50 inches", "1.25 inches", "2.00 inches"],
+        correct: 1,
+        explanation: "Around 0.40 to 0.50 inches of backfat allows a steer to grade USDA Choice without becoming overly wasty."
+      },
+      {
+        category: "General Knowledge",
+        question: "What is the average gestation length of a sow (3 months, 3 weeks, 3 days)?",
+        options: ["114 days", "150 days", "210 days", "283 days"],
+        correct: 0,
+        explanation: "Swine gestation is famously remembered as 3 months, 3 weeks, and 3 days—or 114 days."
+      },
+      {
+        category: "General Knowledge",
+        question: "What is a castrated male sheep or goat called?",
+        options: ["Steer", "Barrow", "Wether", "Gilt"],
+        correct: 2,
+        explanation: "A castrated male lamb or kid is called a wether (Steer = cattle, Barrow = swine)."
+      },
+      {
+        category: "General Knowledge",
+        question: "Which nutrient provides 2.25 times more energy per pound than carbohydrates?",
+        options: ["Water", "Fats / Lipids", "Minerals", "Vitamins"],
+        correct: 1,
+        explanation: "Fats/lipids are the most concentrated energy source in livestock rations at 2.25x the energy of carbohydrates."
+      },
+      {
+        category: "General Knowledge",
+        question: "What is the term for giving birth in swine?",
+        options: ["Calving", "Lambing", "Farrowing", "Kidding"],
+        correct: 2,
+        explanation: "Farrowing is the act of giving birth in swine."
+      },
+      {
+        category: "General Knowledge",
+        division: "senior",
+        question: "[Senior CDE] A bull has a Birth Weight (BW) EPD of +4.5 and a Weaning Weight (WW) EPD of +72. Which scenario would he be MOST suited for?",
+        options: ["Breeding to first-calf heifers where calving ease is critical", "Breeding to mature cows to maximize feeder calf weaning pounds", "Producing miniature show cattle", "Improving wool staple length"],
+        correct: 1,
+        explanation: "A high BW EPD (+4.5) increases calving difficulty in heifers, so he should be used on mature cows where his high WW EPD (+72) adds profitable growth."
+      },
+      {
+        category: "Judging",
+        division: "senior",
+        question: "[Senior CDE] In a Keep/Cull breeding gilt scenario focused on maternal productivity, which EPD/index measures litter size and milking ability?",
+        options: ["Backfat (BF) EPD", "Sow Productivity Index (SPI) & Number Born Alive (NBA)", "Ribeye Area (REA) EPD", "Scrotal Circumference (SC)"],
+        correct: 1,
+        explanation: "Sow Productivity Index (SPI) and Number Born Alive (NBA) directly measure maternal fertility, litter size, and milking ability."
+      },
+      {
+        category: "General Knowledge",
+        division: "senior",
+        question: "[Senior CDE] What does a negative (-0.08) Backfat (BF) EPD indicate in terminal beef or swine genetics?",
+        options: ["The animal's offspring are expected to be leaner with less external fat", "The animal will have zero marbling", "The animal is unsound on its pasterns", "The animal has a lower weaning weight"],
+        correct: 0,
+        explanation: "A negative Backfat EPD indicates genetically leaner progeny with higher cutability."
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 4. FLASHCARDS & CHECKLIST DATA
+    // ---------------------------------------------------------
+    const FLASHCARDS_DATA = [
+      { category: "Breeds", front: "Yorkshire Swine", back: "Solid white, erect ears. Known as the 'Mother Breed' for large litters and maternal ability." },
+      { category: "Breeds", front: "Hereford Cattle", back: "Red body with white face, crest, underline, and switch. Originated in England." },
+      { category: "Breeds", front: "Charolais Cattle", back: "Solid white/cream coat with pink nose. French terminal breed known for heavy muscling." },
+      { category: "Breeds", front: "Berkshire Swine", back: "Black with 6 white points (4 feet, snout, tail switch) and erect ears." },
+      { category: "Breeds", front: "Boer Goat", back: "South African meat goat with a white body, reddish-brown head, and long drooped ears." },
+      { category: "Anatomy", front: "Reticulum", back: "Second stomach compartment in ruminants with a honeycomb lining; traps swallowed hardware." },
+      { category: "Anatomy", front: "Brisket", back: "Chest floor between front legs. Should be clean and trim in market animals." },
+      { category: "Anatomy", front: "Hooks & Pins", back: "Hooks are the hip bones; Pins are the bones on either side of the tailhead." },
+      { category: "Terminology", front: "Barrow vs. Gilt", back: "Barrow = castrated male pig. Gilt = young female pig that has not farrowed." },
+      { category: "Terminology", front: "Cattle Gestation Length", back: "~283 days (about 9.5 months)." },
+      { category: "Terminology", front: "Sheep & Goat Gestation Length", back: "~147–150 days (about 5 months)." },
+      { category: "Terminology", front: "Roughage", back: "Feedstuff high in fiber (>18% crude fiber) and lower in energy, such as hay, silage, or pasture." }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: "chk-1", division: "all", title: "Identify all 8 major beef cattle external parts on the diagram", tag: "Anatomy" },
+      { id: "chk-2", division: "all", title: "Memorize the swine '-shire' erect-ear rule and all 6 hog breeds", tag: "Breed ID" },
+      { id: "chk-3", division: "all", title: "Distinguish Suffolk vs. Hampshire vs. Dorset sheep traits", tag: "Breed ID" },
+      { id: "chk-4", division: "all", title: "Review Market vs. Breeding judging priorities", tag: "Judging" },
+      { id: "chk-5", division: "all", title: "Complete the 4-Hog Mini Placing Drill correctly", tag: "Judging" },
+      { id: "chk-6", division: "all", title: "Pass the Practice Quiz with 80% or higher accuracy", tag: "Exam Prep" },
+      { id: "chk-7", division: "all", title: "Memorize gestation lengths for Cattle, Swine, Sheep, and Goats", tag: "Exam Prep" },
+      { id: "chk-8", division: "all", title: "Identify the 4 ruminant stomach compartments and their functions", tag: "Nutrition" },
+      { id: "chk-9", division: "all", title: "Place classes across all 4 species in the Built-In Judging Simulator", tag: "Ring Practice" },
+      { id: "chk-10", division: "all", title: "Review FFA Official Dress & bring a #2 pencil + clipboard for CDE day", tag: "Competition Day" },
+      { id: "chk-11", division: "senior", title: "[Senior] Complete at least 2 Keep/Cull EPD selection drills with 100% accuracy", tag: "Senior EPDs" },
+      { id: "chk-12", division: "senior", title: "[Senior] Practice delivering 2–3 full sets of 2-minute Oral Reasons", tag: "Oral Reasons" }
+    ];
+
+    // ---------------------------------------------------------
+    // 6. SENIOR DIVISION KEEP / CULL SCENARIOS
+    // ---------------------------------------------------------
+    const KEEP_CULL_SCENARIOS = {
+      heifers: {
+        title: "Commercial Replacement Heifer Selection (Georgia Fescue/Bermuda Operation)",
+        goal: "You are selecting 4 replacement heifers to breed to Angus bulls for first-calf calving ease, strong milk production, and moderate mature cow size. Avoid extreme Birth Weight (BW > +3.0) and structural unsoundness!",
+        epdHeaders: ["CED (Calving Ease)", "BW (Birth Wt)", "WW (Weaning Wt)", "Milk"],
+        animals: [
+          { id: 1, epds: ["+11", "+0.4", "+64", "+28"], notes: "Deep-ribbed, wide-pinned, sound feet & legs", keep: true, reason: "Ideal calving ease (+11 CED, +0.4 BW), strong milk (+28), and sound phenotype." },
+          { id: 2, epds: ["+1", "+4.8", "+76", "+22"], notes: "Heavy-muscled, big-framed, high birth weight", keep: false, reason: "CULL: +4.8 BW and +1 CED create high dystocia (calving difficulty) risk for first-calf heifers." },
+          { id: 3, epds: ["+9", "+1.1", "+61", "+26"], notes: "Feminine-fronted, bold spring of rib, clean hock", keep: true, reason: "Balanced maternal EPDs (+9 CED, +26 Milk) paired with brood-cow capacity." },
+          { id: 4, epds: ["+10", "+0.8", "+58", "+12"], notes: "Moderate frame, very low milk EPD", keep: false, reason: "CULL: +12 Milk is too low for raising heavy feeder calves on Georgia pasture." },
+          { id: 5, epds: ["+8", "+1.4", "+66", "+29"], notes: "Long-bodied, level rump, flexible pasterns", keep: true, reason: "Top maternal milk (+29) and weaning growth (+66) with safe calving ease." },
+          { id: 6, epds: ["+7", "+1.8", "+62", "+25"], notes: "Post-legged behind with a short, choppy stride", keep: false, reason: "CULL: Good EPDs, but structurally unsound (post-legged) for long-term pasture longevity." },
+          { id: 7, epds: ["+12", "+0.2", "+60", "+27"], notes: "Clean-chested, deep-flanked, square-tracking", keep: true, reason: "Highest calving ease (+12 CED) and strong maternal milk (+27) in a sound package." },
+          { id: 8, epds: ["+3", "+3.9", "+49", "+16"], notes: "Narrow-chested, tight-ribbed, low growth", keep: false, reason: "CULL: High birth weight (+3.9) combined with poor weaning growth (+49) and narrow build." }
+        ]
+      },
+      gilts: {
+        title: "Maternal Replacement Gilt Selection (Farrow-to-Finish Herd)",
+        goal: "Select 4 replacement gilts to build a high-producing sow herd. Prioritize Number Born Alive (NBA), 21-Day Litter Weight (LWT), Sow Productivity Index (SPI), and at least 6x6 functional teats!",
+        epdHeaders: ["NBA (Born Alive)", "21d LWT", "SPI Index", "Underline"],
+        animals: [
+          { id: 1, epds: ["+1.2", "+8.5", "114", "7x7 Sound"], notes: "Long-bodied, deep-flanked, flexible pasterns", keep: true, reason: "Elite maternal EPDs (114 SPI) with a 7x7 underline and durable structure." },
+          { id: 2, epds: ["+1.0", "+7.2", "110", "5x5 Inverted"], notes: "Big-ribbed, wide-based, defective underline", keep: false, reason: "CULL: Only 5x5 teats with inverted nipples disqualifies her as a maternal replacement." },
+          { id: 3, epds: ["+0.9", "+7.8", "111", "7x6 Sound"], notes: "Bold-sprung, feminine, free-moving stride", keep: true, reason: "Strong +0.9 NBA, +7.8 LWT, and a sound 7x6 underline." },
+          { id: 4, epds: ["-0.6", "+1.2", "94", "6x6 Sound"], notes: "Heavy-muscled terminal type, low maternal index", keep: false, reason: "CULL: Negative NBA (-0.6) and 94 SPI will reduce litter sizes." },
+          { id: 5, epds: ["+1.4", "+9.0", "116", "7x7 Sound"], notes: "Wide chest floor, level rump, clean joints", keep: true, reason: "Highest SPI (116) and litter weight (+9.0) in the group with great structure." },
+          { id: 6, epds: ["+0.8", "+6.9", "108", "6x6 Sound"], notes: "Deep-middled, durable, moves comfortably", keep: true, reason: "Solid all-around maternal numbers (108 SPI) and functional 6x6 underline." },
+          { id: 7, epds: ["+1.1", "+7.4", "112", "6x6 Sound"], notes: "Buck-kneed in front and stiff off rear legs", keep: false, reason: "CULL: Severe structural unsoundness prevents her from thriving in gestation/farrowing." },
+          { id: 8, epds: ["-0.3", "+2.5", "97", "6x5 Sound"], notes: "Tight-ribbed, narrow-based, below-average SPI", keep: false, reason: "CULL: Below-average maternal EPDs (97 SPI) and tight-ribbed phenotype." }
+        ]
+      },
+      ewes: {
+        title: "Commercial Ewe Replacement Selection (Twin-Lambing Pasture Flock)",
+        goal: "Select 4 replacement ewes to maximize twin lamb survival, weaning weight, and parasite resistance. Prioritize Number of Lambs Weaned (NLW), Weaning Weight (WWT), and lower Fecal Egg Count (FEC = better resistance)!",
+        epdHeaders: ["NLW (%)", "WWT (lbs)", "FEC (Parasite)", "Structure"],
+        animals: [
+          { id: 1, epds: ["+14%", "+6.8", "-35%", "Wide & Sound"], notes: "Long-bodied, deep-ribbed, clean mouth/udder", keep: true, reason: "High twinning (+14% NLW), strong growth (+6.8 WWT), and strong parasite resistance (-35% FEC)." },
+          { id: 2, epds: ["+2%", "+3.1", "+42%", "Narrow"], notes: "Shallow-bodied, poor parasite resistance", keep: false, reason: "CULL: +42% FEC indicates high susceptibility to barber pole worms in Georgia." },
+          { id: 3, epds: ["+12%", "+6.2", "-28%", "Square"], notes: "Feminine-fronted, bold rib spring, sound feet", keep: true, reason: "Balanced maternal twinning (+12% NLW), weaning growth, and negative FEC." },
+          { id: 4, epds: ["+15%", "+7.1", "-40%", "Sound"], notes: "Deep-flanked, wide dock, durable brood ewe", keep: true, reason: "Top genetic profile across all 3 traits (+15% NLW, -40% FEC) and sound build." },
+          { id: 5, epds: ["+11%", "+5.9", "-22%", "Post-Legged"], notes: "Stiff behind with overshot jaw (parrot mouth)", keep: false, reason: "CULL: Parrot mouth (overshot jaw) is a heritable defect that prevents proper grazing." },
+          { id: 6, epds: ["+10%", "+6.4", "-30%", "Square"], notes: "Balanced, moderate-framed, clean joints", keep: true, reason: "Strong parasite resistance (-30% FEC) and reliable twin-rearing genetics." },
+          { id: 7, epds: ["+1%", "+7.5", "+18%", "Heavy-Muscled"], notes: "Single-bearing terminal type, positive FEC", keep: false, reason: "CULL: Low prolificacy (+1% NLW) and poor worm resistance (+18% FEC)." },
+          { id: 8, epds: ["+6%", "+2.8", "+10%", "Fine-Boned"], notes: "Small-framed, narrow-chested, low growth", keep: false, reason: "CULL: Weak weaning weight (+2.8 WWT) and narrow, frail build." }
+        ]
+      }
+    };
+
+    let currentDivision = "junior";
+    let kcSelectedIds = new Set();
+    let currentKcAnimals = [];
+
+    // Global Application State
+    let filteredQuiz = [...QUIZ_QUESTIONS];
+    let currentQuizIdx = 0;
+    let quizAnswers = {};
+
+    let filteredFlashcards = [...FLASHCARDS_DATA];
+    let currentFcIdx = 0;
+    let isCardFlipped = false;
+
+    let savedVideos = [];
+    let currentSimClassKey = "steers";
+    let currentSimStep = 0;
+    let simAutoplayTimer = null;
+    let timestampNotes = [];
+
+    let checklistState = {};
+
+    // ---------------------------------------------------------
+    // INITIALIZATION & PERSISTENCE
+    // ---------------------------------------------------------
+    function loadSavedState() {
+      try {
+        const storedVideos = localStorage.getItem("ga_ffa_repo_videos");
+        savedVideos = storedVideos ? JSON.parse(storedVideos) : [...DEFAULT_REPO_VIDEOS];
+
+        const storedChecklist = localStorage.getItem("ga_ffa_checklist");
+        checklistState = storedChecklist ? JSON.parse(storedChecklist) : {};
+
+        const storedScratchpad = localStorage.getItem("ga_ffa_scratchpad");
+        if (storedScratchpad && document.getElementById("sim-scratchpad")) {
+          document.getElementById("sim-scratchpad").value = storedScratchpad;
+        }
+
+        const storedDiv = localStorage.getItem("ga_ffa_division");
+        if (storedDiv === "senior" || storedDiv === "junior") {
+          currentDivision = storedDiv;
+        }
+      } catch (e) {
+        savedVideos = [...DEFAULT_REPO_VIDEOS];
+        checklistState = {};
+      }
+    }
+
+    function initApp() {
+      loadSavedState();
+      applyDivisionUI(false);
+      loadAnatomySpecies("beef");
+      renderBreeds("all");
+      renderQuizQuestion();
+      renderFlashcard();
+      loadSimClass();
+      loadKeepCullScenario();
+      renderRepoVideos();
+      renderChecklist();
+      updateHeaderStats();
+    }
+
+    // ---------------------------------------------------------
+    // JUNIOR (MS) / SENIOR (HS) DIVISION SWITCHER
+    // ---------------------------------------------------------
+    function setDivision(div) {
+      if (div !== "junior" && div !== "senior") return;
+      currentDivision = div;
+      try {
+        localStorage.setItem("ga_ffa_division", currentDivision);
+      } catch (e) {}
+      applyDivisionUI(true);
+    }
+
+    function applyDivisionUI(notify) {
+      const badge = document.getElementById("division-badge");
+      const btnJr = document.getElementById("div-btn-junior");
+      const btnSr = document.getElementById("div-btn-senior");
+      const kcTab = document.getElementById("tab-keepcull");
+
+      if (currentDivision === "senior") {
+        if (badge) badge.textContent = "Georgia FFA • Senior Division (HS)";
+        if (btnSr) btnSr.className = "px-2.5 py-0.5 rounded-md bg-ffaGold text-ffaBlue transition";
+        if (btnJr) btnJr.className = "px-2.5 py-0.5 rounded-md text-white/80 hover:text-white transition";
+        if (kcTab) kcTab.classList.remove("hidden");
+      } else {
+        if (badge) badge.textContent = "Georgia FFA • Junior Division (MS)";
+        if (btnJr) btnJr.className = "px-2.5 py-0.5 rounded-md bg-ffaGold text-ffaBlue transition";
+        if (btnSr) btnSr.className = "px-2.5 py-0.5 rounded-md text-white/80 hover:text-white transition";
+        if (kcTab) kcTab.classList.add("hidden");
+        const kcView = document.getElementById("view-keepcull");
+        if (kcView && !kcView.classList.contains("hidden")) {
+          switchTab("study");
+        }
+      }
+
+      filteredQuiz = [...getDivisionQuizPool()];
+      currentQuizIdx = 0;
+      renderQuizQuestion();
+      renderChecklist();
+      updateHeaderStats();
+
+      if (notify) {
+        showToast(
+          currentDivision === "senior"
+            ? "Switched to Senior Division (HS): Keep/Cull & EPDs unlocked!"
+            : "Switched to Junior Division (Middle School)",
+          "fa-award"
+        );
+      }
+    }
+
+    function getDivisionQuizPool() {
+      return QUIZ_QUESTIONS.filter(q => currentDivision === "senior" || !q.division);
+    }
+
+    function getDivisionChecklist() {
+      return CHECKLIST_ITEMS.filter(item => currentDivision === "senior" || item.division === "all");
+    }
+
+    function updateHeaderStats() {
+      const answeredCount = Object.keys(quizAnswers).length;
+      const correctCount = Object.entries(quizAnswers).filter(([idx, ans]) => {
+        const q = QUIZ_QUESTIONS[Number(idx)];
+        return q && q.correct === ans;
+      }).length;
+
+      const scoreEl = document.getElementById("header-quiz-score");
+      if (scoreEl) scoreEl.textContent = `${correctCount} / ${answeredCount}`;
+
+      const items = getDivisionChecklist();
+      const doneCount = items.filter(i => checklistState[i.id]).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      const prepEl = document.getElementById("header-prep-pct");
+      if (prepEl) prepEl.textContent = `${pct}%`;
+    }
+
+    function showToast(msg, iconClass = "fa-circle-info") {
+      const box = document.getElementById("toast-box");
+      const msgEl = document.getElementById("toast-message");
+      const iconEl = document.getElementById("toast-icon");
+      if (!box || !msgEl || !iconEl) return;
+
+      msgEl.textContent = msg;
+      iconEl.className = `fa-solid ${iconClass} text-ffaGold`;
+      box.classList.remove("hidden", "translate-y-4", "opacity-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add("translate-y-4", "opacity-0");
+        setTimeout(() => box.classList.add("hidden"), 300);
+      }, 2800);
+    }
+
+    // ---------------------------------------------------------
+    // TAB & SUB-MODULE NAVIGATION
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      const views = ["study", "quiz", "flashcards", "videos", "keepcull", "progress"];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle("hidden", v !== tabName);
+      });
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const isActive = btn.id === `tab-${tabName}`;
+        btn.className = isActive
+          ? "nav-tab active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-ffaGold text-ffaBlue shadow-sm"
+          : "nav-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-white/85 hover:bg-white/10" +
+            (btn.id === "tab-keepcull" && currentDivision !== "senior" ? " hidden" : "");
+      });
+    }
+
+    function switchStudySubmodule(subName) {
+      ["anatomy", "breeds", "placing", "nutrition"].forEach(s => {
+        const el = document.getElementById(`submodule-${s}`);
+        const btn = document.getElementById(`sub-btn-${s}`);
+        if (el) el.classList.toggle("hidden", s !== subName);
+        if (btn) {
+          btn.className = s === subName
+            ? "study-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ffaBlue text-white shadow-sm transition"
+            : "study-sub-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // ANATOMY & BREED IDENTIFICATION
+    // ---------------------------------------------------------
+    function loadAnatomySpecies(species) {
+      const data = ANATOMY_DATA[species] || ANATOMY_DATA.beef;
+      ["beef", "swine", "sheep", "goat"].forEach(sp => {
+        const btn = document.getElementById(`anat-btn-${sp}`);
+        if (btn) {
+          btn.className = sp === species
+            ? "anat-species-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-ffaBlue text-white"
+            : "anat-species-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+
+      const container = document.getElementById("anatomy-svg-container");
+      if (container) {
+        const pinsSvg = data.pins.map(p => `
+          <g class="cursor-pointer" onclick="selectAnatomyPin('${species}', ${p.id})">
+            <circle cx="${p.x}" cy="${p.y}" r="14" fill="#ffc845" stroke="#004c97" stroke-width="2.5" />
+            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#004c97" font-size="11" font-weight="800">${p.id}</text>
+          </g>
+        `).join("");
+
+        container.innerHTML = `
+          <svg viewBox="0 0 600 340" class="w-full h-full">
+            <rect x="185" y="105" width="285" height="115" rx="42" fill="${data.color}" stroke="#ffffff" stroke-width="2.5" />
+            <circle cx="150" cy="135" r="32" fill="${data.color}" stroke="#ffffff" stroke-width="2.5" />
+            <line x1="215" y1="215" x2="215" y2="285" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round" />
+            <line x1="440" y1="215" x2="440" y2="285" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round" />
+            ${pinsSvg}
+          </svg>
+        `;
+      }
+
+      const listEl = document.getElementById("anatomy-parts-list");
+      if (listEl) {
+        listEl.innerHTML = data.pins.map(p => `
+          <button onclick="selectAnatomyPin('${species}', ${p.id})" class="text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-ffaBlueLight border border-slate-200 text-xs font-bold text-slate-800 truncate">
+            <span class="text-ffaBlue mr-1">#${p.id}</span> ${p.name}
+          </button>
+        `).join("");
+      }
+
+      if (data.pins.length) selectAnatomyPin(species, data.pins[0].id);
+    }
+
+    function selectAnatomyPin(species, pinId) {
+      const data = ANATOMY_DATA[species] || ANATOMY_DATA.beef;
+      const pin = data.pins.find(p => p.id === pinId) || data.pins[0];
+      if (!pin) return;
+      document.getElementById("anat-part-badge").textContent = `${species.toUpperCase()} • PART #${pin.id}`;
+      document.getElementById("anat-part-name").textContent = pin.name;
+      document.getElementById("anat-part-desc").textContent = pin.desc;
+    }
+
+    function renderBreeds(filter) {
+      document.querySelectorAll(".breed-filter-btn").forEach(btn => {
+        const match = (filter === "all" && btn.textContent.includes("All")) || btn.textContent === filter;
+        btn.className = match
+          ? "breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ffaBlue text-white"
+          : "breed-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+
+      const list = filter === "all" ? BREEDS_DATA : BREEDS_DATA.filter(b => b.species === filter);
+      const grid = document.getElementById("breeds-grid");
+      if (!grid) return;
+
+      grid.innerHTML = list.map(b => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 hover:border-ffaBlue transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase px-2 py-0.5 rounded-md bg-ffaBlueLight text-ffaBlue">${b.species}</span>
+            <span class="text-xs text-slate-500 font-medium">${b.origin}</span>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">${b.name}</h3>
+          <p class="text-xs text-slate-700 leading-relaxed">${b.traits}</p>
+        </div>
+      `).join("");
+    }
+
+    function checkMiniPlacing(choice) {
+      const fb = document.getElementById("mini-placing-feedback");
+      fb.classList.remove("hidden");
+      if (choice === "1-2-3-4") {
+        fb.className = "p-4 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs sm:text-sm";
+        fb.innerHTML = `<strong><i class="fa-solid fa-circle-check mr-1"></i>Correct (1 - 2 - 3 - 4)!</strong> #1 wins easily on muscle and balance; #2 beats #3 in the middle pair because #3 is post-legged and stiff; #4 is 4th as the narrowest, lightest-muscled barrow.`;
+      } else {
+        fb.className = "p-4 rounded-xl bg-amber-100 border border-amber-400 text-amber-950 text-xs sm:text-sm";
+        fb.innerHTML = `<strong><i class="fa-solid fa-circle-info mr-1"></i>Not quite!</strong> Official placing is <strong>1 - 2 - 3 - 4</strong>. Even though #3 has muscle, his post-legged structural unsoundness puts him below the big-ribbed, sound #2 barrow.`;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // PRACTICE QUIZ ENGINE
+    // ---------------------------------------------------------
+    function setQuizCategory(cat) {
+      document.querySelectorAll(".quiz-cat-btn").forEach(btn => {
+        const isMatch = (cat === "All" && btn.textContent.includes("All")) || btn.textContent === cat;
+        btn.className = isMatch
+          ? "quiz-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ffaBlue text-white shadow-sm"
+          : "quiz-cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+      const pool = getDivisionQuizPool();
+      filteredQuiz = cat === "All" ? [...pool] : pool.filter(q => q.category === cat);
+      currentQuizIdx = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = filteredQuiz[currentQuizIdx];
+      if (!q) return;
+      const globalIdx = QUIZ_QUESTIONS.indexOf(q);
+      const chosen = quizAnswers[globalIdx];
+
+      document.getElementById("quiz-q-counter").textContent = `Question ${currentQuizIdx + 1} of ${filteredQuiz.length}`;
+      document.getElementById("quiz-q-badge").textContent = q.category;
+      document.getElementById("quiz-q-text").textContent = q.question;
+
+      const optionsEl = document.getElementById("quiz-options");
+      optionsEl.innerHTML = q.options.map((opt, idx) => {
+        let cls = "w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-center justify-between ";
+        if (chosen === undefined) {
+          cls += "bg-white border-slate-300 hover:border-ffaBlue hover:bg-ffaBlueLight/40 text-slate-800";
+        } else if (idx === q.correct) {
+          cls += "bg-emerald-100 border-emerald-500 text-emerald-950 font-bold";
+        } else if (idx === chosen) {
+          cls += "bg-rose-100 border-rose-500 text-rose-950";
+        } else {
+          cls += "bg-white border-slate-200 text-slate-400";
+        }
+        return `<button onclick="answerQuizQuestion(${globalIdx}, ${idx})" class="${cls}"><span>${String.fromCharCode(65 + idx)}. ${opt}</span></button>`;
+      }).join("");
+
+      const expEl = document.getElementById("quiz-explanation");
+      if (chosen !== undefined) {
+        expEl.classList.remove("hidden");
+        const isRight = chosen === q.correct;
+        expEl.className = isRight
+          ? "p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm"
+          : "p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm";
+        expEl.innerHTML = `<strong>${isRight ? "Correct!" : "Review:"}</strong> ${q.explanation}`;
+      } else {
+        expEl.classList.add("hidden");
+      }
+
+      document.getElementById("quiz-prev-btn").disabled = currentQuizIdx === 0;
+      updateQuizAccuracyDisplay();
+    }
+
+    function answerQuizQuestion(globalIdx, optIdx) {
+      quizAnswers[globalIdx] = optIdx;
+      renderQuizQuestion();
+      updateHeaderStats();
+    }
+
+    function updateQuizAccuracyDisplay() {
+      const answered = Object.keys(quizAnswers).length;
+      const correct = Object.entries(quizAnswers).filter(([idx, ans]) => QUIZ_QUESTIONS[Number(idx)]?.correct === ans).length;
+      const pct = answered ? Math.round((correct / answered) * 100) : 0;
+      const el = document.getElementById("quiz-accuracy-display");
+      if (el) el.textContent = `${pct}% (${correct}/${answered})`;
+    }
+
+    function prevQuizQuestion() {
+      if (currentQuizIdx > 0) {
+        currentQuizIdx--;
+        renderQuizQuestion();
+      }
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIdx < filteredQuiz.length - 1) {
+        currentQuizIdx++;
+      } else {
+        currentQuizIdx = 0;
+      }
+      renderQuizQuestion();
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      currentQuizIdx = 0;
+      renderQuizQuestion();
+      updateHeaderStats();
+      showToast("Practice quiz reset!", "fa-rotate-right");
+    }
+
+    // ---------------------------------------------------------
+    // RANDOMIZED JUDGING RING SIMULATOR ENGINE
+    // ---------------------------------------------------------
+    function loadSimClass() {
+      stopSimAutoplay();
+      const selectEl = document.getElementById("sim-class-select");
+      currentSimClassKey = selectEl ? selectEl.value : "steers";
+      const template = SIM_CLASS_TEMPLATES[currentSimClassKey] || SIM_CLASS_TEMPLATES.steers;
+
+      const ids = [1, 2, 3, 4];
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+
+      currentSimOfficialOrder = [...ids];
+
+      const animalsUnsorted = template.tiers.map((tier, tierIdx) => ({
+        id: ids[tierIdx],
+        rank: tierIdx + 1,
+        color: template.colors[tierIdx % template.colors.length],
+        len: tier.len,
+        depth: tier.depth,
+        rearW: tier.rearW,
+        loinW: tier.loinW,
+        desc: tier.desc,
+        note: tier.note
+      }));
+
+      currentSimAnimals = animalsUnsorted.sort((a, b) => a.id - b.id);
+      currentSimViewIdx = 0;
+      setSimStep(0);
+
+      const officialStr = currentSimOfficialOrder.join("-");
+      const swapTop = [currentSimOfficialOrder[1], currentSimOfficialOrder[0], currentSimOfficialOrder[2], currentSimOfficialOrder[3]].join("-");
+      const swapMid = [currentSimOfficialOrder[0], currentSimOfficialOrder[2], currentSimOfficialOrder[1], currentSimOfficialOrder[3]].join("-");
+      const swapBot = [currentSimOfficialOrder[0], currentSimOfficialOrder[1], currentSimOfficialOrder[3], currentSimOfficialOrder[2]].join("-");
+      const choices = [officialStr, swapTop, swapMid, swapBot].sort(() => Math.random() - 0.5);
+
+      const optionsEl = document.getElementById("sim-placing-options");
+      if (optionsEl) {
+        optionsEl.innerHTML = choices.map(c => `
+          <button onclick="submitSimPlacing('${c}')" class="px-3 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-ffaBlue hover:bg-ffaBlueLight text-xs font-extrabold text-slate-800 transition">
+            ${c.split("-").join(" - ")}
+          </button>
+        `).join("");
+      }
+
+      const resBox = document.getElementById("sim-result-box");
+      if (resBox) {
+        resBox.classList.add("hidden");
+        resBox.innerHTML = "";
+      }
+    }
+
+    function setSimStep(stepIdx) {
+      currentSimViewIdx = stepIdx;
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`sim-view-${i}`);
+        if (btn) {
+          btn.className = i === stepIdx
+            ? "sim-view-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-ffaBlue text-white"
+            : "sim-view-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700";
+        }
+      });
+      renderSimStage(false);
+    }
+
+    function toggleSimAutoplay() {
+      const btn = document.getElementById("sim-autoplay-btn");
+      if (simAutoplayTimer) {
+        stopSimAutoplay();
+        return;
+      }
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-pause mr-1"></i> Pause Walk`;
+      simAutoplayTimer = setInterval(() => {
+        setSimStep((currentSimViewIdx + 1) % 3);
+      }, 2400);
+    }
+
+    function wrapSvgText(text, maxChars) {
+      const words = text.split(" ");
+      const lines = [];
+      let current = "";
+      words.forEach(w => {
+        if ((current + " " + w).trim().length <= maxChars) {
+          current = (current + " " + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines.slice(0, 2);
+    }
+
+    function renderSimStage(showRanks) {
+      const stage = document.getElementById("sim-stage-svg");
+      if (!stage || !currentSimAnimals.length) return;
+      const viewNames = ["SIDE PROFILE VIEW", "REAR QUARTER VIEW", "TOP / LOIN VIEW"];
+
+      const colsSvg = currentSimAnimals.map((a, idx) => {
+        const cx = 100 + idx * 185;
+        const lines = wrapSvgText(a.desc, 22);
+        let shapeSvg = "";
+
+        if (currentSimViewIdx === 0) {
+          const w = a.len * 0.85;
+          const h = a.depth * 0.9;
+          shapeSvg = `
+            <rect x="${cx - w / 2}" y="${145 - h}" width="${w}" height="${h}" rx="18" fill="${a.color}" stroke="#ffffff" stroke-width="2" />
+            <circle cx="${cx - w / 2 - 12}" cy="${145 - h + 20}" r="16" fill="${a.color}" stroke="#ffffff" stroke-width="2" />
+            <line x1="${cx - w / 3}" y1="145" x2="${cx - w / 3}" y2="185" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
+            <line x1="${cx + w / 3}" y1="145" x2="${cx + w / 3}" y2="185" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
+          `;
+        } else if (currentSimViewIdx === 1) {
+          const rw = a.rearW * 1.45;
+          const rh = a.depth * 1.05;
+          shapeSvg = `
+            <rect x="${cx - rw / 2}" y="${150 - rh}" width="${rw}" height="${rh}" rx="22" fill="${a.color}" stroke="#ffffff" stroke-width="2" />
+            <line x1="${cx - rw / 4}" y1="150" x2="${cx - rw / 4}" y2="185" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round" />
+            <line x1="${cx + rw / 4}" y1="150" x2="${cx + rw / 4}" y2="185" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round" />
+          `;
+        } else {
+          const lw = a.loinW * 1.35;
+          const ll = a.len * 0.68;
+          shapeSvg = `
+            <rect x="${cx - lw / 2}" y="${175 - ll}" width="${lw}" height="${ll}" rx="20" fill="${a.color}" stroke="#ffffff" stroke-width="2" />
+            <line x1="${cx}" y1="${178 - ll}" x2="${cx}" y2="172" stroke="#ffc845" stroke-width="2" stroke-dasharray="4 3" />
+          `;
+        }
+
+        const rankBadge = showRanks
+          ? `<rect x="${cx - 34}" y="58" width="68" height="18" rx="6" fill="#10b981" />
+             <text x="${cx}" y="70" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">${a.rank === 1 ? "1st Place" : a.rank === 2 ? "2nd Place" : a.rank === 3 ? "3rd Place" : "4th Place"}</text>`
+          : "";
+
+        return `
+          <g>
+            <circle cx="${cx}" cy="40" r="15" fill="#ffc845" />
+            <text x="${cx}" y="45" text-anchor="middle" fill="#004c97" font-size="13" font-weight="800">#${a.id}</text>
+            ${rankBadge}
+            ${shapeSvg}
+            <rect x="${cx - 82}" y="196" width="164" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1" />
+            <text x="${cx}" y="211" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="600">${lines[0] || ""}</text>
+            <text x="${cx}" y="224" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="600">${lines[1] || ""}</text>
+          </g>
+        `;
+      }).join("");
+
+      stage.innerHTML = `
+        <svg viewBox="0 0 760 245" class="w-full h-full">
+          <rect x="0" y="0" width="760" height="245" rx="14" fill="#0f172a" />
+          <text x="16" y="20" fill="#ffc845" font-size="11" font-weight="800" letter-spacing="1">${viewNames[currentSimViewIdx]}</text>
+          ${colsSvg}
+        </svg>
+      `;
+    }
+
+    function stopSimAutoplay() {
+      if (simAutoplayTimer) {
+        clearInterval(simAutoplayTimer);
+        simAutoplayTimer = null;
+      }
+      const btn = document.getElementById("sim-autoplay-btn");
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i> Auto-Walk Ring`;
+    }
+
+    function submitSimPlacing(choiceStr) {
+      stopSimAutoplay();
+      renderSimStage(true);
+      const officialStr = currentSimOfficialOrder.join("-");
+      const isCorrect = choiceStr === officialStr;
+      const orderedAnimals = currentSimOfficialOrder.map(id => currentSimAnimals.find(a => a.id === id));
+
+      const resBox = document.getElementById("sim-result-box");
+      resBox.classList.remove("hidden");
+      resBox.className = isCorrect
+        ? "p-5 rounded-2xl bg-emerald-50 border border-emerald-400 text-emerald-950 space-y-2"
+        : "p-5 rounded-2xl bg-amber-50 border border-amber-400 text-amber-950 space-y-2";
+
+      resBox.innerHTML = `
+        <div class="text-sm sm:text-base font-extrabold">
+          ${isCorrect ? "50 / 50 Points! Official Placing Matched!" : `Official Placing: ${currentSimOfficialOrder.join(" - ")} (You picked ${choiceStr.split("-").join(" - ")})`}
+        </div>
+        <p class="text-xs sm:text-sm leading-relaxed">
+          <strong>Sample Oral Reasons Critique:</strong> "I placed this class <strong>${currentSimOfficialOrder.join(" - ")}</strong>.
+          <strong>#${orderedAnimals[0].id}</strong> ${orderedAnimals[0].note}.
+          <strong>#${orderedAnimals[1].id}</strong> ${orderedAnimals[1].note}.
+          <strong>#${orderedAnimals[2].id}</strong> ${orderedAnimals[2].note}, while <strong>#${orderedAnimals[3].id}</strong> ${orderedAnimals[3].note}."
+        </p>
+      `;
+    }
+
+    function saveScratchpad() {
+      try {
+        const val = document.getElementById("sim-scratchpad")?.value || "";
+        localStorage.setItem("ga_ffa_scratchpad", val);
+      } catch (e) {}
+    }
+
+    // ---------------------------------------------------------
+    // LOCAL & GITHUB REPO MP4 PLAYER
+    // ---------------------------------------------------------
+    function loadLocalVideoFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      playVideoSource(url, file.name);
+    }
+
+    function playVideoSource(src, label) {
+      const player = document.getElementById("local-video-player");
+      const msg = document.getElementById("video-placeholder-msg");
+      if (!player) return;
+      player.src = src;
+      player.classList.remove("hidden");
+      if (msg) msg.classList.add("hidden");
+      player.play().catch(() => {});
+      showToast(`Loaded: ${label}`, "fa-film");
+    }
+
+    function setVideoSpeed(rate) {
+      const player = document.getElementById("local-video-player");
+      if (player) {
+        player.playbackRate = rate;
+        showToast(`Playback speed: ${rate}x`, "fa-gauge-high");
+      }
+    }
+
+    function addRepoVideo() {
+      const titleInput = document.getElementById("repo-video-title");
+      const pathInput = document.getElementById("repo-video-path");
+      const title = titleInput?.value.trim();
+      const path = pathInput?.value.trim();
+      if (!title || !path) {
+        showToast("Enter both a title and file path!", "fa-triangle-exclamation");
+        return;
+      }
+      savedVideos.push({ title, path });
+      try {
+        localStorage.setItem("ga_ffa_repo_videos", JSON.stringify(savedVideos));
+      } catch (e) {}
+      titleInput.value = "";
+      pathInput.value = "";
+      renderRepoVideos();
+      showToast("Added video to playlist!", "fa-plus");
+    }
+
+    function renderRepoVideos() {
+      const list = document.getElementById("repo-videos-list");
+      if (!list) return;
+      list.innerHTML = savedVideos.map((v, idx) => `
+        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <button onclick="playVideoSource('${v.path}', '${v.title.replace(/'/g, "\\'")}')" class="font-bold text-ffaBlue hover:underline text-left truncate">
+            <i class="fa-solid fa-play mr-1"></i> ${v.title}
+          </button>
+          <button onclick="removeRepoVideo(${idx})" class="text-slate-400 hover:text-rose-600 ml-2"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join("");
+    }
+
+    function removeRepoVideo(idx) {
+      savedVideos.splice(idx, 1);
+      try {
+        localStorage.setItem("ga_ffa_repo_videos", JSON.stringify(savedVideos));
+      } catch (e) {}
+      renderRepoVideos();
+    }
+
+    function addTimestampNote() {
+      const input = document.getElementById("ts-note-input");
+      const player = document.getElementById("local-video-player");
+      const text = input?.value.trim();
+      if (!text) return;
+      const secs = player ? Math.floor(player.currentTime) : 0;
+      const mins = Math.floor(secs / 60);
+      const rem = String(secs % 60).padStart(2, "0");
+      timestampNotes.push({ secs, label: `${mins}:${rem}`, text });
+      input.value = "";
+      renderTimestampNotes();
+    }
+
+    function renderTimestampNotes() {
+      const list = document.getElementById("ts-notes-list");
+      if (!list) return;
+      list.innerHTML = timestampNotes.map(n => `
+        <div onclick="seekVideoTo(${n.secs})" class="cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-ffaBlue flex items-center gap-2">
+          <span class="font-extrabold text-ffaBlue">[${n.label}]</span>
+          <span class="text-slate-700 truncate">${n.text}</span>
+        </div>
+      `).join("");
+    }
+
+    function seekVideoTo(secs) {
+      const player = document.getElementById("local-video-player");
+      if (player) player.currentTime = secs;
+    }
+
+    // ---------------------------------------------------------
+    // SENIOR DIVISION: KEEP / CULL & EPD SIMULATOR
+    // ---------------------------------------------------------
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randFloat(min, max, decimals = 1) {
+      return (Math.random() * (max - min) + min).toFixed(decimals);
+    }
+
+    function generateRandomKeepCullAnimals(key) {
+      const ids = [1, 2, 3, 4, 5, 6, 7, 8];
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+
+      const templates = [];
+      if (key === "heifers") {
+        const keepNotes = [
+          "Deep-ribbed, wide-pinned, sound feet & legs",
+          "Feminine-fronted, bold spring of rib, clean hock",
+          "Long-bodied, level rump, flexible pasterns",
+          "Clean-chested, deep-flanked, square-tracking"
+        ];
+        for (let i = 0; i < 4; i++) {
+          const ced = randInt(8, 14);
+          const bw = randFloat(-0.4, 1.5, 1);
+          const ww = randInt(58, 70);
+          const milk = randInt(25, 32);
+          templates.push({
+            epds: [`+${ced}`, (Number(bw) >= 0 ? `+${bw}` : `${bw}`), `+${ww}`, `+${milk}`],
+            notes: keepNotes[i],
+            keep: true,
+            reason: `KEEP: Strong calving ease (+${ced} CED, ${Number(bw) >= 0 ? `+${bw}` : bw} BW), high maternal milk (+${milk}), and sound structure.`
+          });
+        }
+        templates.push(
+          {
+            epds: [`+${randInt(0, 2)}`, `+${randFloat(4.1, 5.6, 1)}`, `+${randInt(70, 80)}`, `+${randInt(20, 25)}`],
+            notes: "Heavy-muscled, big-framed, high birth weight",
+            keep: false,
+            reason: "CULL: Extreme Birth Weight EPD and low Calving Ease create severe calving difficulty risk in first-calf heifers."
+          },
+          {
+            epds: [`+${randInt(8, 12)}`, `+${randFloat(0.4, 1.4, 1)}`, `+${randInt(54, 62)}`, `+${randInt(9, 14)}`],
+            notes: "Moderate frame, very low milk EPD",
+            keep: false,
+            reason: "CULL: Poor maternal Milk EPD limits calf weaning weights on pasture."
+          },
+          {
+            epds: [`+${randInt(7, 11)}`, `+${randFloat(0.8, 1.8, 1)}`, `+${randInt(59, 66)}`, `+${randInt(24, 28)}`],
+            notes: "Post-legged behind with a short, choppy stride",
+            keep: false,
+            reason: "CULL: Good EPDs, but structurally unsound (post-legged) for long-term pasture longevity."
+          },
+          {
+            epds: [`+${randInt(2, 4)}`, `+${randFloat(3.4, 4.4, 1)}`, `+${randInt(44, 51)}`, `+${randInt(14, 18)}`],
+            notes: "Narrow-chested, tight-ribbed, low growth",
+            keep: false,
+            reason: "CULL: High birth weight combined with poor weaning growth and narrow phenotype."
+          }
+        );
+      } else if (key === "gilts") {
+        const keepNotes = [
+          "Long-bodied, deep-flanked, flexible pasterns",
+          "Bold-sprung, feminine, free-moving stride",
+          "Wide chest floor, level rump, clean joints",
+          "Deep-middled, durable, moves comfortably"
+        ];
+        const underlines = ["7x7 Sound", "7x6 Sound", "7x7 Sound", "6x6 Sound"];
+        for (let i = 0; i < 4; i++) {
+          const nba = randFloat(0.8, 1.6, 1);
+          const lwt = randFloat(6.8, 9.5, 1);
+          const spi = randInt(108, 118);
+          templates.push({
+            epds: [`+${nba}`, `+${lwt}`, `${spi}`, underlines[i]],
+            notes: keepNotes[i],
+            keep: true,
+            reason: `KEEP: High Sow Productivity Index (${spi} SPI), +${nba} NBA, and a functional ${underlines[i]} underline.`
+          });
+        }
+        templates.push(
+          {
+            epds: [`+${randFloat(0.8, 1.3, 1)}`, `+${randFloat(6.5, 8.0, 1)}`, `${randInt(107, 113)}`, "5x5 Inverted"],
+            notes: "Big-ribbed, wide-based, defective underline",
+            keep: false,
+            reason: "CULL: Fewer than 6 teats per side with inverted nipples disqualifies her as a breeding replacement."
+          },
+          {
+            epds: [`-${randFloat(0.3, 0.8, 1)}`, `+${randFloat(0.8, 2.5, 1)}`, `${randInt(91, 97)}`, "6x6 Sound"],
+            notes: "Heavy-muscled terminal type, low maternal index",
+            keep: false,
+            reason: "CULL: Negative Number Born Alive and low SPI will reduce litter sizes."
+          },
+          {
+            epds: [`+${randFloat(0.9, 1.4, 1)}`, `+${randFloat(7.0, 8.4, 1)}`, `${randInt(109, 115)}`, "6x6 Sound"],
+            notes: "Buck-kneed in front and stiff off rear legs",
+            keep: false,
+            reason: "CULL: Severe structural unsoundness prevents her from thriving on concrete/farrowing crates."
+          },
+          {
+            epds: [`-${randFloat(0.1, 0.5, 1)}`, `+${randFloat(1.8, 3.4, 1)}`, `${randInt(95, 99)}`, "6x5 Sound"],
+            notes: "Tight-ribbed, narrow-based, below-average SPI",
+            keep: false,
+            reason: "CULL: Below-average maternal EPDs and tight-ribbed phenotype."
+          }
+        );
+      } else {
+        const keepNotes = [
+          "Long-bodied, deep-ribbed, clean mouth/udder",
+          "Feminine-fronted, bold rib spring, sound feet",
+          "Deep-flanked, wide dock, durable brood ewe",
+          "Balanced, moderate-framed, clean joints"
+        ];
+        for (let i = 0; i < 4; i++) {
+          const nlw = randInt(10, 17);
+          const wwt = randFloat(5.8, 7.6, 1);
+          const fec = randInt(24, 44);
+          templates.push({
+            epds: [`+${nlw}%`, `+${wwt}`, `-${fec}%`, "Wide & Sound"],
+            notes: keepNotes[i],
+            keep: true,
+            reason: `KEEP: Strong twinning (+${nlw}% NLW), weaning growth (+${wwt} WWT), and strong parasite resistance (-${fec}% FEC).`
+          });
+        }
+        templates.push(
+          {
+            epds: [`+${randInt(1, 4)}%`, `+${randFloat(2.5, 3.8, 1)}`, `+${randInt(30, 48)}%`, "Narrow"],
+            notes: "Shallow-bodied, poor parasite resistance",
+            keep: false,
+            reason: "CULL: High positive FEC indicates poor resistance to internal parasites in Georgia pastures."
+          },
+          {
+            epds: [`+${randInt(10, 14)}%`, `+${randFloat(5.5, 6.6, 1)}`, `-${randInt(20, 30)}%`, "Parrot Mouth"],
+            notes: "Stiff behind with overshot jaw (parrot mouth)",
+            keep: false,
+            reason: "CULL: Overshot jaw (parrot mouth) is a heritable structural defect that impairs grazing."
+          },
+          {
+            epds: [`+${randInt(0, 3)}%`, `+${randFloat(6.8, 8.0, 1)}`, `+${randInt(12, 24)}%`, "Heavy-Muscled"],
+            notes: "Single-bearing terminal type, positive FEC",
+            keep: false,
+            reason: "CULL: Very low prolificacy (NLW) and poor worm resistance (+FEC)."
+          },
+          {
+            epds: [`+${randInt(4, 7)}%`, `+${randFloat(2.0, 3.2, 1)}`, `+${randInt(5, 16)}%`, "Fine-Boned"],
+            notes: "Small-framed, narrow-chested, low growth",
+            keep: false,
+            reason: "CULL: Weak weaning weight EPD and narrow, frail build."
+          }
+        );
+      }
+
+      return templates
+        .map((t, idx) => ({ id: ids[idx], ...t }))
+        .sort((a, b) => a.id - b.id);
+    }
+
+    function loadKeepCullScenario() {
+      const key = document.getElementById("kc-scenario-select")?.value || "heifers";
+      const scenario = KEEP_CULL_SCENARIOS[key] || KEEP_CULL_SCENARIOS.heifers;
+      kcSelectedIds = new Set();
+      currentKcAnimals = generateRandomKeepCullAnimals(key);
+
+      const box = document.getElementById("kc-scenario-box");
+      if (box) {
+        box.innerHTML = `
+          <h3 class="text-sm sm:text-base font-extrabold text-ffaBlue">${scenario.title}</h3>
+          <p class="text-xs sm:text-sm text-slate-700">${scenario.goal}</p>
+        `;
+      }
+
+      renderKeepCullGrid(scenario, false);
+      updateKeepCullBar();
+      const fb = document.getElementById("kc-feedback-box");
+      if (fb) fb.classList.add("hidden");
+    }
+
+    function renderKeepCullGrid(scenario, reveal) {
+      const grid = document.getElementById("kc-animals-grid");
+      if (!grid) return;
+
+      grid.innerHTML = currentKcAnimals.map(a => {
+        const isSelected = kcSelectedIds.has(a.id);
+        let borderCls = isSelected
+          ? "border-ffaBlue bg-ffaBlueLight/40 ring-2 ring-ffaBlue"
+          : "border-slate-200 bg-slate-50 hover:border-slate-400";
+        if (reveal) {
+          borderCls = a.keep
+            ? "border-emerald-500 bg-emerald-50"
+            : isSelected
+              ? "border-rose-500 bg-rose-50"
+              : "border-slate-200 bg-slate-50 opacity-75";
+        }
+
+        const epdRows = scenario.epdHeaders.map((h, i) => `
+          <div class="flex justify-between text-[11px] py-0.5 border-b border-slate-200/70">
+            <span class="text-slate-500">${h}:</span>
+            <span class="font-extrabold text-slate-900">${a.epds[i]}</span>
+          </div>
+        `).join("");
+
+        return `
+          <div onclick="toggleKeepCullAnimal(${a.id})" class="cursor-pointer rounded-2xl border-2 p-3.5 transition space-y-2 ${borderCls}">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold text-ffaBlue">Animal #${a.id}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isSelected ? "bg-ffaBlue text-white" : "bg-white border border-slate-300 text-slate-600"}">
+                ${isSelected ? "KEEP" : "Select"}
+              </span>
+            </div>
+            <div>${epdRows}</div>
+            <p class="text-[11px] text-slate-700 leading-snug"><strong>Phenotype:</strong> ${a.notes}</p>
+            ${reveal ? `<p class="text-[11px] font-bold ${a.keep ? "text-emerald-800" : "text-rose-800"} pt-1">${a.reason}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleKeepCullAnimal(id) {
+      if (kcSelectedIds.has(id)) {
+        kcSelectedIds.delete(id);
+      } else {
+        if (kcSelectedIds.size >= 4) {
+          showToast("You already selected 4 animals to KEEP!", "fa-circle-info");
+          return;
+        }
+        kcSelectedIds.add(id);
+      }
+      const key = document.getElementById("kc-scenario-select")?.value || "heifers";
+      renderKeepCullGrid(KEEP_CULL_SCENARIOS[key], false);
+      updateKeepCullBar();
+    }
+
+    function updateKeepCullBar() {
+      const countEl = document.getElementById("kc-selected-count");
+      const listEl = document.getElementById("kc-selected-list");
+      const btn = document.getElementById("kc-submit-btn");
+      const arr = Array.from(kcSelectedIds).sort((a, b) => a - b);
+
+      if (countEl) countEl.textContent = `${arr.length} / 4`;
+      if (listEl) listEl.textContent = arr.length ? `(#${arr.join(", #")})` : "(Click 4 cards above)";
+      if (btn) btn.disabled = arr.length !== 4;
+    }
+
+    function submitKeepCull() {
+      const key = document.getElementById("kc-scenario-select")?.value || "heifers";
+      const scenario = KEEP_CULL_SCENARIOS[key];
+      renderKeepCullGrid(scenario, true);
+
+      const correctIds = currentKcAnimals.filter(a => a.keep).map(a => a.id);
+      const matched = Array.from(kcSelectedIds).filter(id => correctIds.includes(id)).length;
+      const score = matched * 12.5;
+
+      const fb = document.getElementById("kc-feedback-box");
+      fb.classList.remove("hidden");
+      fb.className = matched === 4
+        ? "p-4 rounded-2xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs sm:text-sm font-bold"
+        : "p-4 rounded-2xl bg-amber-100 border border-amber-400 text-amber-950 text-xs sm:text-sm font-bold";
+      fb.innerHTML = `Score: ${score} / 50 (${matched} of 4 correct). Official KEEP group: #${correctIds.join(", #")}. Click "New Random Set" to practice another randomized group!`;
+    }
+
+    // ---------------------------------------------------------
+    // CDE PREP CHECKLIST
+    // ---------------------------------------------------------
+    function renderChecklist() {
+      const container = document.getElementById("checklist-container");
+      if (!container) return;
+      const items = getDivisionChecklist();
+
+      container.innerHTML = items.map(item => {
+        const checked = !!checklistState[item.id];
+        return `
+          <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${checked ? "bg-emerald-50/70 border-emerald-300" : "bg-slate-50 border-slate-200"} cursor-pointer hover:border-ffaBlue transition">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChecklistItem('${item.id}')" class="w-4 h-4 accent-ffaBlue rounded" />
+              <span class="text-xs sm:text-sm font-semibold ${checked ? "line-through text-slate-500" : "text-slate-800"}">${item.title}</span>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-ffaBlue shrink-0">${item.tag}</span>
+          </label>
+        `;
+      }).join("");
+
+      const doneCount = items.filter(i => checklistState[i.id]).length;
+      const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+      const label = document.getElementById("checklist-progress-label");
+      const bar = document.getElementById("checklist-progress-bar");
+      if (label) label.textContent = `${doneCount} of ${items.length} Completed (${pct}%)`;
+      if (bar) bar.style.width = `${pct}%`;
+    }
+
+    function toggleChecklistItem(id) {
+      checklistState[id] = !checklistState[id];
+      try {
+        localStorage.setItem("ga_ffa_checklist", JSON.stringify(checklistState));
+      } catch (e) {}
+      renderChecklist();
+      updateHeaderStats();
+    }
+
+    function resetChecklist() {
+      checklistState = {};
+      try {
+        localStorage.setItem("ga_ffa_checklist", JSON.stringify(checklistState));
+      } catch (e) {}
+      renderChecklist();
+      updateHeaderStats();
+      showToast("CDE Prep Checklist reset!", "fa-rotate-right");
+    }
+
+    // ---------------------------------------------------------
+    // 3D FLIP FLASHCARDS ENGINE
+    // ---------------------------------------------------------
+    function filterFlashcards(cat) {
+      document.querySelectorAll(".fc-cat-btn").forEach(btn => {
+        btn.className = btn.textContent === cat
+          ? "fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-ffaBlue text-white"
+          : "fc-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+      filteredFlashcards = cat === "All" ? [...FLASHCARDS_DATA] : FLASHCARDS_DATA.filter(c => c.category === cat);
+      currentFcIdx = 0;
+      isCardFlipped = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const card = filteredFlashcards[currentFcIdx];
+      if (!card) return;
+      const inner = document.getElementById("flashcard-inner");
+      if (inner) {
+        if (isCardFlipped) inner.classList.add("rotate-y-180");
+        else inner.classList.remove("rotate-y-180");
+      }
+      document.getElementById("fc-front-cat").textContent = card.category;
+      document.getElementById("fc-front-text").textContent = card.front;
+      document.getElementById("fc-back-text").textContent = card.back;
+      document.getElementById("fc-counter").textContent = `${currentFcIdx + 1} / ${filteredFlashcards.length}`;
+    }
+
+    function flipFlashcard() {
+      isCardFlipped = !isCardFlipped;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (!filteredFlashcards.length) return;
+      isCardFlipped = false;
+      currentFcIdx = (currentFcIdx - 1 + filteredFlashcards.length) % filteredFlashcards.length;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      if (!filteredFlashcards.length) return;
+      isCardFlipped = false;
+      currentFcIdx = (currentFcIdx + 1) % filteredFlashcards.length;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = filteredFlashcards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredFlashcards[i], filteredFlashcards[j]] = [filteredFlashcards[j], filteredFlashcards[i]];
+      }
+      currentFcIdx = 0;
+      isCardFlipped = false;
+      renderFlashcard();
+      showToast("Flashcards shuffled!", "fa-shuffle");
+    }
+
+    // Initialize Application on Load
+    window.onload = function () {
+      initApp();
+    };
+  </script>
+</body>
+</html>
